@@ -15,8 +15,6 @@
     - simply make the package manager put sh files in bin
     - add a sources config in `/.config`
 - shell file scripts will not properly use redirect operators
-- add ability for components mounted to windows to have functions passed which allow for closing
-
 
 ## mb-win
 - add easy themeing system via properties

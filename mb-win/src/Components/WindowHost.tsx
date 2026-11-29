@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useMemo } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
 import { windowsAtom, windowClassDefAtom, focusWindowAtom, patchRectAtom, getWindowAtoms, closeWindowAtom, openWindowAtom, patchMetaAtom } from "../store";
 import { Window } from "./Window";
@@ -15,12 +15,20 @@ const Win=memo(({uuid,z}:{uuid:string,z:number})=>{
   const focus=useSetAtom(focusWindowAtom);
   const close=useSetAtom(closeWindowAtom);
   const setMeta=useSetAtom(patchMetaAtom);
+  const win=useMemo(()=>({
+    uuid,
+    close:()=>close(uuid),
+    focus:()=>focus(uuid),
+    minimize:()=>setMeta({uuid,patch:{minimized:true}}),
+    toggleMaximize:()=>setMeta({uuid,patch:{maximized:!meta.maximized}}),
+    setTitle:(title:string)=>setMeta({uuid,patch:{title}}),
+  }),[uuid,close,focus,setMeta,meta.maximized]);
   const Comp=base.component;
   if(!classDef)return null;
   return<Window
     {...{rect,meta,z,classDef,minSize:classDef.minSize,uuid,close,setMeta}}
     onFocus={()=>focus(uuid)}
     onRectChange={patch=>patchRect({uuid,patch})}>
-      <Comp/>
+      <Comp win={win} meta={meta}/>
   </Window>;
 });

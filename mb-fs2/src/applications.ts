@@ -5,11 +5,21 @@ export const applications={
     name:"dialogTest",
     type:"js",
     data:`
-const DialogContents=()=>{
+const DialogContents=({win})=>{
   return(<>
     <h1 style={{color:"green"}}>test dialog</h1>
+    <p>This is a test dialog.</p>
+    <button onClick={()=>win.close()}>Okay</button>
   </>);
 };
+mbshBridge.wm.registerClass({
+  name:"StandardDialog",
+  def:{
+    minSize:{w:200,h:120},
+    defaultSize:{w:300,h:160},
+    singleton:false,
+  },
+});
 mbshBridge.wm.mountWindow({
   class:"StandardDialog",
   meta:{
