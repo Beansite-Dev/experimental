@@ -163,6 +163,7 @@ const WinWrapper=({open,close,focus}:{
         meta:{title:"Test Window"},
       })}>+window</button>
       <div className="hrv"/>
+      <span>tasks:</span>
       <Taskbar/>
     </div>
     <div className="winWrapper">
