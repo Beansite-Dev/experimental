@@ -42,7 +42,7 @@ export const runJsScripts=async(
 ):Promise<boolean>=>{
   const log=(msg:string)=>{
     const parsed=parseLog(msg);
-    setLogs(prev=>[...prev,...parsed]);
+    setLogs(prev=>[...prev,...parsed,{t:"nl"}]);
   };
   const reportError=(e:unknown)=>{
     const{name,reason}=toErr(e);

@@ -5,19 +5,27 @@ export const applications={
     name:"windowTest",
     type:"js",
     data:`const {useState}=React;
+mbshBridge.console.log("Hi from js");
+mbshBridge.console.log("initializing component...");
 const Counter=()=>{
   const [n,setN]=useState(0);
-  return <button className="testwinbutton" onClick={()=>setN(n+1)}>clicked {n}</button>;
+  return(<>
+    <h1 style={{color:"green"}}>test app!</h1>
+    <button className="testwinbutton" onClick={()=>setN(n+1)}>clicked {n}</button>
+  </>);
 };
+mbshBridge.console.log("Mounting css...");
 const style=document.createElement("style");
 style.innerText=".testwinbutton{color:red;}";
 document.head.appendChild(style);
+mbshBridge.console.log("Registering custom window class...");
 mbshBridge.wm.registerClass({
   name:"counter",
   def:{minSize:{w:100,h:100},
   defaultSize:{w:350,h:200},
   singleton:false}
 });
+mbshBridge.console.log("mounting window...");
 mbshBridge.wm.mountWindow({
   class:"counter",
   meta:{title:"windowTest: Counter!",},
