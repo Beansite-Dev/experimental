@@ -15,13 +15,12 @@
     - simply make the package manager put sh files in bin
     - add a sources config in `/.config`
 - shell file scripts will not properly use redirect operators
+- add ability for components mounted to windows to have functions passed which allow for closing
 
 
 ## mb-win
 - add easy themeing system via properties
-- make button configs actually do something
 - add an enum package with the same icons from beansite 8.1
-- allow wm to read files under `/.config/wm/` to allow for different styling of the wm using css/scss files
 
 ## beansite 8.2 (placeholder name)
 - make filesystem persistent

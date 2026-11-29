@@ -13,11 +13,13 @@ type WindowProps={
   uuid:string,
   close:any,
   setMeta:any,
+  classDef:mbwin.WindowClassDef,
 };
 export const Window=({
   rect,
   meta,
   z,
+  classDef,
   minSize,
   onFocus,
   onRectChange,
@@ -37,8 +39,8 @@ export const Window=({
     dragHandleClassName="mb-titlebar"
     className={`
       Window 
-      ${meta.minimized?"minimized":""} 
-      ${meta.maximized?"maximized":""}
+      ${meta.minimized&&classDef.ability.minimize?"minimized":""}
+      ${meta.maximized&&classDef.ability.maximize?"maximized":""}
       ${meta.frameless?"frameless":""}
     `.replace(/\s+/g, " ").trim()}
     enableResizing={!meta.maximized}
@@ -50,22 +52,22 @@ export const Window=({
     onResizeStop={(_e,_dir,el,_delta,pos)=>onRectChange({x:pos.x,y:pos.y,w:el.offsetWidth,h:el.offsetHeight})}>
       <motion.div className="mb-titlebar">
         <motion.span className="Title">{meta.title}</motion.span>
-        <motion.button onClick={()=>{
+        {classDef.buttons.minimize?<motion.button onClick={()=>{
           setMeta({
             uuid,
             patch:{minimized:true,},
           });
-        }}>-</motion.button>
-        <motion.button onClick={()=>{
+        }}>-</motion.button>:null}
+        {classDef.buttons.maximize?<motion.button onClick={()=>{
           setMeta({
             uuid,
             patch:{maximized:!meta.maximized,},
           });
           onFocus();
-        }}>{!meta.maximized?"+":"/"}</motion.button>
-        <motion.button onClick={()=>{
-          close(uuid);
-        }}>x</motion.button>
+        }}>{!meta.maximized?"+":"/"}</motion.button>:null}
+        {classDef.buttons.close?<motion.button onClick={()=>{
+          if(classDef.ability.close)close(uuid);
+        }}>x</motion.button>:null}
       </motion.div>
       <motion.div className="Contents">{children}</motion.div>
   </Rnd>;

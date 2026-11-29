@@ -1,15 +1,28 @@
 import { atom, type PrimitiveAtom } from "jotai";
 import { WindowBase, WindowClassDef, WindowMeta, WindowRect, type mbwin } from "./types";
 import type { ComponentType, ReactElement } from "react";
-// idea is, the window class atom defines the actual properties for windows to follow
-// windows in the instances atom will then cross refrence with the class atom when actually used in the winhost
-// standard window classes will exist, but apps will be able to make their own and deifne them in /.classes
 export const windowClassDefAtom=atom<{[key:string]:mbwin.WindowClassDef}>({
   //default window classes
   StandardWindow:
     WindowClassDef.parse({
       minSize:{w:100,h:100},
       defaultSize:{w:320,h:240},
+      singleton:false,
+    }),
+  StandardDialog:
+    WindowClassDef.parse({
+      minSize:{w:100,h:100},
+      defaultSize:{w:320,h:240},
+      ability:{
+        close:true,
+        maximize:false,
+        minimize:true,
+      },
+      buttons:{
+        close:true,
+        maximize:false,
+        minimize:false,
+      },
       singleton:false,
     }),
 });

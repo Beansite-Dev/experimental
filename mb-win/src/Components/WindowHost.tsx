@@ -18,7 +18,7 @@ const Win=memo(({uuid,z}:{uuid:string,z:number})=>{
   const Comp=base.component;
   if(!classDef)return null;
   return<Window
-    {...{rect,meta,z,minSize:classDef.minSize,uuid,close,setMeta}}
+    {...{rect,meta,z,classDef,minSize:classDef.minSize,uuid,close,setMeta}}
     onFocus={()=>focus(uuid)}
     onRectChange={patch=>patchRect({uuid,patch})}>
       <Comp/>

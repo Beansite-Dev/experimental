@@ -1,6 +1,49 @@
 import type { mbfs } from "./atom.js";
 const formatMs=(ms:number)=>`${String(Math.floor(ms / 3600000)).padStart(2, '0')} hours, ${String(Math.floor((ms % 3600000) / 60000)).padStart(2, '0')} minutes`;
 export const applications={
+  dialogTest:{
+    name:"dialogTest",
+    type:"js",
+    data:`
+const DialogContents=()=>{
+  return(<>
+    <h1 style={{color:"green"}}>test dialog</h1>
+  </>);
+};
+mbshBridge.wm.mountWindow({
+  class:"StandardDialog",
+  meta:{
+    title:"test dialog",
+  },
+  id:"dialog-1",
+  component:DialogContents
+});`,
+    metadata:{
+      access:{
+        read:{
+          administrators:true,
+          users:true,
+          guests:false,
+        },
+        write:{
+          administrators:true,
+          users:false,
+          guests:false,
+        },
+      },
+      date:{
+        created:new Date(),
+        modified:new Date(),
+        accessed:new Date(),
+      },
+      originalCreator:"root",
+      typeof:{
+        system:false,
+        directory:false,
+        executable:true,
+      }
+    },
+  }, 
   windowTest:{
     name:"windowTest",
     type:"js",
