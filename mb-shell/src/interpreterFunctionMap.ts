@@ -546,6 +546,42 @@ export const functionMapBase:{[key:string]:shellFunction|void;}={
     mods.deleteFilesystemObject(parentUuids,uuid);
     promise[0](true);
   },
+  rmdir:(_command,_scope,mods,_setLogs,promise,dirTree:string[],sudo,vars,setVars,keyboardInputBuffer,signal,stdin,wm,...args:string[]):void=>{
+    const targets=args.filter(x=>!x.startsWith("-"));
+    const flags=new Set(args.filter(x=>x.startsWith("-")).flatMap(x=>x.startsWith("--")?[x.slice(2)]:x.slice(1).split("")));
+    const parents=flags.has("p")||flags.has("parents");
+    if(!targets.length)return promise[1]({
+      name:"InvalidArgumentsError",
+      message:"missing operand",
+    });
+    const cwd:string[]=mods.getNamesFromUuids(dirTree);
+    const fail=(name:string,message:string)=>Object.assign(new Error(message),{name});
+    const remove=(path:string[],label:string):void=>{
+      const found=findEntry(mods,path);
+      if(!found)throw fail("NotFoundError",`failed to remove '${label}': No such file or directory`);
+      const{parentUuids,uuid,entry}=found;
+      if(!entry.metadata.typeof.directory)throw fail("NotADirectoryError",`failed to remove '${label}': Not a directory`);
+      if(Object.keys((entry as mbfs.Directory).data).length)throw fail("DirectoryNotEmptyError",`failed to remove '${label}': Directory not empty`);
+      if((!entry.metadata.access.write.users||entry.metadata.typeof.system)&&!sudo)
+        throw new OperationRequiresRootError(`Operation requires root`);
+      mods.deleteFilesystemObject(parentUuids,uuid);
+    };
+    try{
+      for(const t of targets){
+        const path:string[]=parsePath(t,cwd);
+        if(!path.length)throw fail("InvalidArgumentsError",`failed to remove '${t}': Invalid argument`);
+        remove(path,t);
+        //-p: also remove each parent that is now empty, innermost first
+        if(parents)for(let i=path.length-1;i>0;i--)remove(path.slice(0,i),path.slice(0,i).join("/"));
+      }
+    }catch(e){
+      return promise[1]({
+        name:(e as Error).name,
+        message:(e as Error).message,
+      });
+    }
+    promise[0](true);
+  },
   mkdir:(_command,_scope,mods,_setLogs,promise,dirTree:string[],sudo,vars,setVars,keyboardInputBuffer,signal,stdin,wm,...args:string[]):void=>{
     const targets:string[]=args.filter(x=>!x.startsWith("-"));
     const flags=new Set(args.filter(x=>x.startsWith("-")).flatMap(x=>x.startsWith("--")?[x.slice(2)]:x.slice(1).split("")));

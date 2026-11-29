@@ -10,7 +10,6 @@
 ## mb-shell
 - there should be a js bridge function to be able to read, modify, and create the directory in `/.config`
 - implement commands
-  - rmdir (should b easy)
   - Create a package manager that can fetch from a github repo
     - put neofetch under that repo so it has to be installed
     - simply make the package manager put sh files in bin
