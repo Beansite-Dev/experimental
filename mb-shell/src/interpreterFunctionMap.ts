@@ -11,6 +11,24 @@ const getCurl=()=>curlReady??=(async()=>{
   await libcurl.load_wasm();
   libcurl.set_websocket("wss://wisp.mercurywork.shop/");
 })();
+const splitName=(n:string):[string,string]=>{
+  const i=n.lastIndexOf(".");
+  return i>0?[n.slice(0,i),n.slice(i+1)]:[n,""];
+};
+const matchesName=(x:mbfs.File|mbfs.Directory,full:string):boolean=>{
+  if(x.metadata.typeof.directory)return x.name===full;
+  const f=x as mbfs.File;
+  if(f.type?`${f.name}.${f.type}`===full:f.name===full)return true;
+  const[n,t]=splitName(full);
+  return f.name===n&&(!t||f.type===t);
+};
+const findEntry=(mods:modTypes,path:string[])=>{
+  const full=path.at(-1);
+  if(!full)return undefined;
+  const parentUuids=mods.getUuidsFromDirectoryNames(path.slice(0,-1));
+  const found=Object.entries(mods.getDirectoryContents(parentUuids).data).find(([,x])=>matchesName(x,full));
+  return found&&{parentUuids,uuid:found[0],entry:found[1]};
+};
 type shellFunction=(
   command:string,
   scope:mbfs.Directory,
@@ -422,54 +440,25 @@ export const functionMapBase:{[key:string]:shellFunction|void;}={
       setLogs(x=>[...x,{t:"l",m:stdin}]);
       return promise[0](true);
     }
-    const parsedPath:string[]=parsePath(filePath,mods.getNamesFromUuids(dirTree));
-    const parent=parsedPath.slice(0,-1);
-    const name=parsedPath.slice(-1)[0];
-    const parentUuids=mods.getUuidsFromDirectoryNames(parent);
-    const dir=mods.getDirectoryContents(parentUuids).data;
-    const m=String(dir[Object.keys(dir).filter(x=>
-       dir[x].name===name.split(".")[0]
-       &&(name.split(".")[1]?
-        (dir[x] as mbfs.File).type===name.split(".")[1]
-        :true)
-    )[0]].data);
-    setLogs(x=>[...x,{t:"l",m}]);
+    if(!filePath)return promise[1]({name:"InvalidArgumentsError",message:"missing operand"});
+    const found=findEntry(mods,parsePath(filePath,mods.getNamesFromUuids(dirTree)));
+    if(!found)return promise[1]({name:"NotFoundError",message:`cat: ${filePath}: No such file or directory`});
+    if(found.entry.metadata.typeof.directory)return promise[1]({name:"IsADirectoryError",message:`cat: ${filePath}: Is a directory`});
+    setLogs(x=>[...x,{t:"l",m:String(found.entry.data)}]);
     promise[0](true);
   },
   tac:(command,scope,mods,setLogs,promise,dirTree,sudo,vars,setVars,keyboardInputBuffer,signal,stdin,wm,filePath):void=>{
-    const parsedPath:string[]=parsePath(filePath,mods.getNamesFromUuids(dirTree));
-    if(parsedPath){
-      const newFilePath=parsedPath.slice(0,-1);
-      const newFileName=parsedPath.slice(-1)[0];
-      const newFilePathUUIDs=mods.getUuidsFromDirectoryNames(newFilePath);
-      const dir=mods.getDirectoryContents(newFilePathUUIDs).data;
-      const m=String(dir[Object.keys(dir).filter(x=>
-         dir[x].name===newFileName.split(".")[0]
-         &&(newFileName.split(".")[1]?
-          (dir[x] as mbfs.File).type===newFileName.split(".")[1]
-          :true)
-      )[0]].data).split('\n').reverse().join('');
-      setLogs(x=>[...x,{t:"l",m}]);
-      promise[0](true);
-    }
+    if(!filePath)return promise[1]({name:"InvalidArgumentsError",message:"missing operand"});
+    const found=findEntry(mods,parsePath(filePath,mods.getNamesFromUuids(dirTree)));
+    if(!found)return promise[1]({name:"NotFoundError",message:`tac: ${filePath}: No such file or directory`});
+    setLogs(x=>[...x,{t:"l",m:String(found.entry.data).split("\n").reverse().join("\n")}]);
+    promise[0](true);
   },
   chmod:(command,scope,mods,setLogs,promise,dirTree,sudo,vars,setVars,keyboardInputBuffer,signal,stdin,wm,newval,file)=>{
-    const parsedPath:string[]=parsePath(file,mods.getNamesFromUuids(dirTree));
-    const newFilePath=parsedPath.slice(0,-1);
-    const newFileName=parsedPath.slice(-1)[0];
-    const newFilePathUUIDs=mods.getUuidsFromDirectoryNames(newFilePath);
-    const dir=mods.getDirectoryContents(newFilePathUUIDs).data;
-    const uuid:string=String(Object.keys(dir).find(x=>
-      dir[x].name===newFileName.split(".")[0]
-      &&(newFileName.split(".")[1]
-        ?(dir[x] as mbfs.File).type==newFileName.split(".")[1]
-        :true)));
-    //mod parsing
-    if(!dir[uuid])promise[1]({
-      name:"FileNotFoundError",
-      message:`file ${newFileName} as not found in /${newFilePath.join("/")}`
-    });
-    let metadata={...dir[uuid].metadata,};
+    const found=findEntry(mods,parsePath(file,mods.getNamesFromUuids(dirTree)));
+    if(!found)return promise[1]({name:"FileNotFoundError",message:`${file}: No such file or directory`});
+    const{parentUuids:newFilePathUUIDs,uuid,entry}=found;
+    let metadata=structuredClone(entry.metadata);
     if(newval.match(/(a|u|g|)\+(x|r|w)+/g)){
       const indexOfType:number=newval.indexOf("+")<0?newval.indexOf("-"):newval.indexOf("+");
       const groupArr:string[]=newval[indexOfType]=="+"?newval.split("+"):newval.split("-")[0].split("");
@@ -542,19 +531,19 @@ export const functionMapBase:{[key:string]:shellFunction|void;}={
     promise[0](true);
   },
   rm:(_command,_scope,mods,_setLogs,promise,dirTree:string[],sudo,vars,setVars,keyboardInputBuffer,signal,stdin,wm,...args:string[]):void=>{
-    const filePath:string=args.filter(x=>!x.startsWith("-"))[0];
-    const flags:string[]=args.filter(x=>x.startsWith("-")).map(x=>x.replace("-","").split("")).flat();
-    const path:string[]=parsePath(filePath,mods.getNamesFromUuids(dirTree));
-    const parentName:string[]=path.slice(0,-1);
-    const childName:string=path.slice(-1)[0];
-    const parent=mods.getDirectoryContents(mods.getUuidsFromDirectoryNames(parentName));
-    const childUuid=Object.keys(parent.data).filter(x=>parent.data[x].name===childName)[0];
-    if((!parent.data[childUuid].metadata.access.write.users
-    ||parent.data[childUuid].metadata.typeof.system)&&!sudo)
+    const filePath=args.find(x=>!x.startsWith("-"));
+    const flags=args.filter(x=>x.startsWith("-")).flatMap(x=>x.slice(1).split(""));
+    if(!filePath)return promise[1]({name:"InvalidArgumentsError",message:"missing operand"});
+    const found=findEntry(mods,parsePath(filePath,mods.getNamesFromUuids(dirTree)));
+    if(!found)return flags.includes("f")
+      ?promise[0](true)
+      :promise[1]({name:"NotFoundError",message:`cannot remove '${filePath}': No such file or directory`});
+    const{parentUuids,uuid,entry}=found;
+    if((!entry.metadata.access.write.users||entry.metadata.typeof.system)&&!sudo)
       throw new OperationRequiresRootError(`Operation requires root`);
-    if(parent.data[childUuid].metadata.typeof.directory&&!flags.includes("r"))
+    if(entry.metadata.typeof.directory&&!flags.includes("r")&&!flags.includes("R"))
       throw new OperationRequiresRecursiveFlagError(`Operation requires a recursive flags`);
-    mods.deleteFilesystemObject(mods.getUuidsFromDirectoryNames(parentName),childUuid);
+    mods.deleteFilesystemObject(parentUuids,uuid);
     promise[0](true);
   },
   mkdir:(_command,_scope,mods,_setLogs,promise,dirTree:string[],sudo,vars,setVars,keyboardInputBuffer,signal,stdin,wm,...args:string[]):void=>{

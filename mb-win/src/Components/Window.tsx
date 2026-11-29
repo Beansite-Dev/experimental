@@ -2,8 +2,6 @@ import { motion } from "motion/react";
 import { useRef, type ReactElement, type ReactNode } from "react";
 import { Rnd } from "react-rnd";
 import type { mbwin } from "../types";
-//@ts-ignore
-import "./Window.scss";
 type WindowProps={
   rect:mbwin.WindowRect,
   meta:mbwin.WindowMeta,

@@ -7,12 +7,8 @@
       "types": "./dist/index.d.mts",
       "import": "./dist/index.js"
     },
-    "./package.json": "./package.json",
-    "./style.css": "./dist/defaultWinStyles.css"
+    "./package.json": "./package.json"
   },
-  "sideEffects": [
-    "**/*.css"
-  ],
   "files": [
     "dist"
   ],
@@ -40,5 +36,8 @@
     "tsdown": "latest",
     "typescript": "^5.7.0",
     "zod": "^4.6.7"
+  },
+  "dependencies": {
+    "mb-fs2": "link:../mb-fs2"
   }
 }

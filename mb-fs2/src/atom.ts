@@ -2,6 +2,8 @@ import { atom } from 'jotai';
 import { v4 as uuidv4 } from 'uuid';
 import * as z from "zod";
 import { applications } from './applications.js';
+import { configs } from './configs.js';
+import { meta, mkDir, mkFile } from './lib.js';
 export const userPermsS=z.object({
   administrators:z.boolean().default(false),
   users:z.boolean().default(false),
@@ -51,32 +53,17 @@ export namespace mbfs {
   export type File=z.infer<typeof file>;
   export type Directory=obj&{data:Record<string,File|Directory>};
 }
-const perms=(administrators:boolean,users:boolean,guests:boolean):mbfs.userPerms=>({administrators,users,guests,});
-const meta=(originalCreator:string,system:boolean,directory:boolean,executable=false,guestRead=false):mbfs.metadata=>({
-  access:{
-    read:perms(true,true,guestRead),
-    write:perms(true,false,false),
-  },
-  date:{
-    created:new Date(),
-    modified:new Date(),
-    accessed:new Date(),
-  },
-  originalCreator,
-  typeof:{system,directory,executable,},
-});
-const mkDir=(name:string,data:Record<string,mbfs.File|mbfs.Directory>,metadata:mbfs.metadata):mbfs.Directory=>({name,data,metadata,});
-const mkFile=(name:string,type:string,data:string|Blob,metadata:mbfs.metadata):mbfs.File=>({name,type,data,metadata,});
 export const fsAtom=atom<mbfs.Directory>(mkDir("root",{
   [uuidv4()]:mkDir("bin",{
     [uuidv4()]:applications.neofetch,
     [uuidv4()]:applications.test,
     [uuidv4()]:applications.windowTest,
   },meta("root",true,true)),
+  [uuidv4()]:mkDir(".config",{
+    [uuidv4()]:configs.wm
+  },meta("root",true,true)),
   [uuidv4()]:mkDir("home",{
-    [uuidv4()]:mkDir("administrator",{
-      [uuidv4()]:mkDir(".config",{},meta("root",true,true)),
-    },meta("administrator",false,true)),
+    [uuidv4()]:mkDir("administrator",{},meta("administrator",false,true)),
   },meta("root",true,true)),
   [uuidv4()]:mkFile(
     "README",

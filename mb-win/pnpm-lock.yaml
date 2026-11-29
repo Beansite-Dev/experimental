@@ -7,6 +7,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      mb-fs2:
+        specifier: link:../mb-fs2
+        version: link:../mb-fs2
     devDependencies:
       '@tsconfig/strictest':
         specifier: ^2.0.9

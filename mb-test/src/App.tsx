@@ -1,10 +1,10 @@
 import { Fragment, useEffect, useRef, useState, type ReactElement } from "react";
 import { useFileSystem, type mbfs } from "mb-fs2";
 import { Log, useShell } from "mb-shell";
-import { Taskbar, useWindows, WinHost, type mbwin } from "mb-win";
+import { Taskbar, useWindows, useWmConfig, WinHost, type mbwin } from "mb-win";
 import "./app.scss";
 import "mb-shell/style.css";
-import "mb-win/style.css";
+// import "mb-win/style.css";//!not needed anyore
 const Browser=({scope,fsMod,directoryTree}:{
   scope:mbfs.Directory;
   fsMod:ReturnType<typeof useFileSystem>[3];
@@ -141,7 +141,7 @@ const Shell=({logs,mods,dirTree,textAreaInputs,running}:{
       // style={{visibility:running?"hidden":"visible"}} 
       className="shellInputWrapper"
     >
-      /{mods.getNamesFromUuids(dirTree)}&nbsp;{">"}&nbsp;
+      /{mods.getNamesFromUuids(dirTree).join("/")}&nbsp;{">"}&nbsp;
       <textarea {...(textAreaInputs as React.ComponentProps<"textarea">)}/><br/>
     </div>
   </div>;
@@ -172,6 +172,7 @@ const WinWrapper=({open,close,focus}:{
   </div>;
 }
 export const App=({}):ReactElement=>{
+  const wmDir=useWmConfig();
   const{open,close,focus,registerClass}=useWindows();
   const wm={
     mountWindow:async(args:Parameters<typeof open>[0])=>{open(args);return true;},
