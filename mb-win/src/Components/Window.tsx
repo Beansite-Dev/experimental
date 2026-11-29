@@ -35,7 +35,12 @@ export const Window=({
     bounds="parent"
     ref={winRef}
     dragHandleClassName="mb-titlebar"
-    className={`Window ${meta.minimized?"minimized":""} ${meta.maximized?"maximized":""}`}
+    className={`
+      Window 
+      ${meta.minimized?"minimized":""} 
+      ${meta.maximized?"maximized":""}
+      ${meta.frameless?"frameless":""}
+    `.replace(/\s+/g, " ").trim()}
     enableResizing={!meta.maximized}
     disableDragging={meta.maximized}
     style={{zIndex:z}}

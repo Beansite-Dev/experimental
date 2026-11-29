@@ -12,13 +12,13 @@ export const configs={
   padding: 2px;
   gap: 2px;
   backdrop-filter: blur(8px);
+  color: #101010;
   .mb-titlebar{
     display: flex;
     justify-content: flex-start;
     align-items: center;
     padding: 2px;
     height: 24px;
-    color: #101010;
     .Title{
       font-size: .875rem;
       width: 100%;
@@ -32,6 +32,18 @@ export const configs={
     height: 100% !important;
     width: 100% !important;
     transform: translate(0px,0px) !important;
+  }
+  &.frameless {
+    .Contents {
+      height: 100%;
+      width: 100%;
+      position: absolute;
+      overflow: auto;
+      background: #fff;
+      top: 50%;
+      left: 50%;
+      translate: -50% -50%;
+    } 
   }
   .Contents {
     height: calc(100% - 24px - 2px);

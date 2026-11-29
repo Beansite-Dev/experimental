@@ -28,7 +28,11 @@ mbshBridge.wm.registerClass({
 mbshBridge.console.log("mounting window...");
 mbshBridge.wm.mountWindow({
   class:"counter",
-  meta:{title:"windowTest: Counter!",},
+  meta:{
+    title:"windowTest: Counter!",
+    maximized:false,
+    frameless:false,
+  },
   id:"counter-1",
   component:Counter
 });`,

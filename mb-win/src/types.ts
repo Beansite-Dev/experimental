@@ -13,6 +13,7 @@ export const WindowMeta=z.object({
   icon:z.string().default(""),
   maximized:z.boolean().default(false),
   minimized:z.boolean().default(false),
+  frameless:z.boolean().default(false),
 });
 export const WindowClassDef=z.object({
   minSize:WindowDimension,

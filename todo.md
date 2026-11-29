@@ -19,7 +19,7 @@
 
 ## mb-win
 - add easy themeing system via properties
-- add more meta keys that allow for more customizing, like frameless windows
+- make button configs actually do something
 - add an enum package with the same icons from beansite 8.1
 - allow wm to read files under `/.config/wm/` to allow for different styling of the wm using css/scss files
 
