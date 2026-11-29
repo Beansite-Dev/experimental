@@ -20,8 +20,7 @@
     - add a sources config in `/.config`
 - shell file scripts will not properly use redirect operators
 - fix cat being weird and giving a weird array error or whatever
-- add ability to mount css fro js files using mbshBridge
-- add an alias for mbshBridge
+- add ability to mount css from js files using mbshBridge
 - add command to refresh styling based om `/.config/wm`. Should be generic and implemented to work with whatever wm is provided
 
 
