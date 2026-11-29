@@ -7,12 +7,15 @@ export const applications={
     data:`const {useState}=React;
 const Counter=()=>{
   const [n,setN]=useState(0);
-  return <button onClick={()=>setN(n+1)}>clicked {n}</button>;
+  return <button className="testwinbutton" onClick={()=>setN(n+1)}>clicked {n}</button>;
 };
+const style=document.createElement("style");
+style.innerText=".testwinbutton{color:red;}";
+document.head.appendChild(style);
 mbshBridge.wm.registerClass({
   name:"counter",
   def:{minSize:{w:100,h:100},
-  defaultSize:{w:200,h:120},
+  defaultSize:{w:350,h:200},
   singleton:false}
 });
 mbshBridge.wm.mountWindow({

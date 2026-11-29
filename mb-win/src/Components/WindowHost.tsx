@@ -1,7 +1,6 @@
-//WinHost.tsx
 import { memo } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
-import { windowsAtom, windowClassDefAtom, focusWindowAtom, patchRectAtom, getWindowAtoms } from "../store";
+import { windowsAtom, windowClassDefAtom, focusWindowAtom, patchRectAtom, getWindowAtoms, closeWindowAtom, openWindowAtom, patchMetaAtom } from "../store";
 import { Window } from "./Window";
 export const WinHost=()=>{
   const uuids=useAtomValue(windowsAtom);
@@ -14,10 +13,12 @@ const Win=memo(({uuid,z}:{uuid:string,z:number})=>{
   const classDef=useAtomValue(windowClassDefAtom)[base.class];
   const patchRect=useSetAtom(patchRectAtom);
   const focus=useSetAtom(focusWindowAtom);
+  const close=useSetAtom(closeWindowAtom);
+  const setMeta=useSetAtom(patchMetaAtom);
   const Comp=base.component;
   if(!classDef)return null;
   return<Window
-    {...{rect,meta,z,minSize:classDef.minSize}}
+    {...{rect,meta,z,minSize:classDef.minSize,uuid,close,setMeta}}
     onFocus={()=>focus(uuid)}
     onRectChange={patch=>patchRect({uuid,patch})}>
       <Comp/>

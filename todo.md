@@ -16,10 +16,11 @@
     - simply make the package manager put sh files in bin
     - add a sources config in `/.config`
 - shell file scripts will not properly use redirect operators
+- add ability to mount css fro js files using mbshBridge
+- add an alias for mbshBridge
 
 
 ## mb-win
-- add titlebar buttons
 - add easy themeing syste via properties
 - add more meta keys that allow for more customizing, like frameless windows
 - add an enum package with the same icons from beansite 8.1

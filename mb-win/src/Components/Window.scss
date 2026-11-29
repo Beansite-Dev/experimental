@@ -14,7 +14,17 @@
     color: #101010;
     .Title{
       font-size: .875rem;
+      width: 100%;
+      user-select: none;
     }
+  }
+  &.minimized{
+    display: none !important;
+  }
+  &.maximized{
+    height: 100% !important;
+    width: 100% !important;
+    transform: translate(0px,0px) !important;
   }
   .Contents {
     height: calc(100% - 24px - 2px);

@@ -1,5 +1,5 @@
 import { motion } from "motion/react";
-import type { ReactElement, ReactNode } from "react";
+import { useRef, type ReactElement, type ReactNode } from "react";
 import { Rnd } from "react-rnd";
 import type { mbwin } from "../types";
 //@ts-ignore
@@ -12,6 +12,9 @@ type WindowProps={
   onFocus:()=>void,
   onRectChange:(patch:Partial<mbwin.WindowRect>)=>void,
   children?:ReactNode,
+  uuid:string,
+  close:any,
+  setMeta:any,
 };
 export const Window=({
   rect,
@@ -20,22 +23,46 @@ export const Window=({
   minSize,
   onFocus,
   onRectChange,
-  children
+  children,
+  uuid,
+  close,
+  setMeta
 }:WindowProps):ReactElement=>{
+  const winRef=useRef(null);
   return<Rnd
     position={{x:rect.x,y:rect.y}}
     size={{width:rect.w,height:rect.h}}
     minWidth={minSize.w}
     minHeight={minSize.h}
     bounds="parent"
+    ref={winRef}
     dragHandleClassName="mb-titlebar"
-    className="Window"
+    className={`Window ${meta.minimized?"minimized":""} ${meta.maximized?"maximized":""}`}
+    enableResizing={!meta.maximized}
+    disableDragging={meta.maximized}
     style={{zIndex:z}}
+    id={`win${uuid}`}
     onMouseDown={onFocus}
     onDragStop={(_e,d)=>onRectChange({x:d.x,y:d.y})}
     onResizeStop={(_e,_dir,el,_delta,pos)=>onRectChange({x:pos.x,y:pos.y,w:el.offsetWidth,h:el.offsetHeight})}>
       <motion.div className="mb-titlebar">
-        <motion.span className="title">{meta.title}</motion.span>
+        <motion.span className="Title">{meta.title}</motion.span>
+        <motion.button onClick={()=>{
+          setMeta({
+            uuid,
+            patch:{minimized:true,},
+          });
+        }}>-</motion.button>
+        <motion.button onClick={()=>{
+          setMeta({
+            uuid,
+            patch:{maximized:!meta.maximized,},
+          });
+          onFocus();
+        }}>{!meta.maximized?"+":"/"}</motion.button>
+        <motion.button onClick={()=>{
+          close(uuid);
+        }}>x</motion.button>
       </motion.div>
       <motion.div className="Contents">{children}</motion.div>
   </Rnd>;

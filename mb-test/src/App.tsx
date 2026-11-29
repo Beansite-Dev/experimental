@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useRef, useState, type ReactElement } from "react";
 import { useFileSystem, type mbfs } from "mb-fs2";
 import { Log, useShell } from "mb-shell";
-import { useWindows, WinHost, type mbwin } from "mb-win";
+import { Taskbar, useWindows, WinHost, type mbwin } from "mb-win";
 import "./app.scss";
 import "mb-shell/style.css";
 import "mb-win/style.css";
@@ -162,6 +162,8 @@ const WinWrapper=({open,close,focus}:{
         component:TestComponent,
         meta:{title:"Test Window"},
       })}>+window</button>
+      <div className="hrv"/>
+      <Taskbar/>
     </div>
     <div className="winWrapper">
       <WinHost/>
