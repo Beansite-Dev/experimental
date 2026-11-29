@@ -8,10 +8,7 @@
 - none :)
 
 ## mb-shell
-- add ability for command and apps to read their respective configs in `/.config`
-  - it should be able to contain anything, like text documents of `.json` or even `.css` for the wm
-  - there should be a js bridge function to be able to read, modify, and create the directory in `/.config`
-    - this is for security i think maybe
+- there should be a js bridge function to be able to read, modify, and create the directory in `/.config`
 - implement commands
   - rmdir (should b easy)
   - Create a package manager that can fetch from a github repo
@@ -19,9 +16,6 @@
     - simply make the package manager put sh files in bin
     - add a sources config in `/.config`
 - shell file scripts will not properly use redirect operators
-- fix cat being weird and giving a weird array error or whatever
-- add ability to mount css from js files using mbshBridge
-- add command to refresh styling based om `/.config/wm`. Should be generic and implemented to work with whatever wm is provided
 
 
 ## mb-win
