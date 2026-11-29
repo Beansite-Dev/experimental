@@ -7,9 +7,11 @@ export const applications={
     data:`
 const DialogContents=({win})=>{
   return(<>
-    <h1 style={{color:"green"}}>test dialog</h1>
+    <h1 style={{color:"blue"}}>test dialog</h1>
     <p>This is a test dialog.</p>
-    <button onClick={()=>win.close()}>Okay</button>
+    <button 
+      style={{color:"black"}}
+      onClick={()=>win.close()}>Okay</button>
   </>);
 };
 mbshBridge.wm.registerClass({
