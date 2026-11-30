@@ -1,4 +1,4 @@
-const baseUrl="https://raw.githubusercontent.com/Beansite-Dev/bpkg/fbbbb53a95e1a6b0dac7fc5acc76e28bc7732aa7/pkglist.json";
+const baseUrl="https://raw.githubusercontent.com/Beansite-Dev/bpkg/main/pkglist.json";
 const getJson=async url=>{
   const res=await fetch(url);
   if(!res.ok)throw new Error(`${res.status} ${res.statusText} @ ${url}`);
