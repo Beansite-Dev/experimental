@@ -1,6 +1,20 @@
 import { v4 as uuidv4 } from 'uuid';
 import { meta, mkDir, mkFile } from "./lib.js";
 export const configs={
+  bpkg:mkDir("bpkg",{
+    [uuidv4()]:mkFile(
+      "packages",
+      "json",
+      "{}",
+      meta("bpkg",false,false)
+    ),
+    [uuidv4()]:mkFile(
+      "sources",
+      "json",
+      `["https://raw.githubusercontent.com/Beansite-Dev/bpkg/main/pkglist.json"]`,
+      meta("bpkg",false,false)
+    )
+  },meta("root",true,true)),
   wm:mkDir("wm",{
     [uuidv4()]:mkFile(
       "style",

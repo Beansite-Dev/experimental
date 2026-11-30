@@ -62,14 +62,7 @@ export const fsAtom=atom<mbfs.Directory>(mkDir("root",{
   },meta("root",true,true)),
   [uuidv4()]:mkDir(".config",{
     [uuidv4()]:configs.wm,
-    [uuidv4()]:mkDir("bpkg",{
-      [uuidv4()]:mkFile(
-        "packages",
-        "json",
-        "{}",
-        meta("bpkg",false,false)
-      )
-    },meta("root",true,true)),
+    [uuidv4()]:configs.bpkg,
   },meta("root",true,true)),
   [uuidv4()]:mkDir("home",{
     [uuidv4()]:mkDir("administrator",{},meta("administrator",false,true)),
