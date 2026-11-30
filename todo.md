@@ -2,6 +2,7 @@
 ## general
 - add comments you bum (denial said so)
 - add git submodules for mb-fs2
+- to mb-test, allow notepad style editing to files opened with the browser
 
 
 ## mb-fs2
@@ -10,6 +11,7 @@
 ## mb-shell
 - there should be a js bridge function to be able to read, modify, and create the directory in `/.config`
 - implement commands
+  - create nano with js/sh (and put it under future pkg manager)
   - Create a package manager that can fetch from a github repo
     - put neofetch under that repo so it has to be installed
     - simply make the package manager put sh files in bin
