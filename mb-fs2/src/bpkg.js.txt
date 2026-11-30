@@ -5,13 +5,139 @@ const getJson=async url=>{
   return res.json();
 };
 const loadPkgs=async()=>{
+  mbshBridge.console.log("fetching package list...\\nindexing packages:");
   const data=await getJson(baseUrl);
   return Promise.all(data.pkgs.map(async x=>{
     const target=new URL(x,baseUrl).href;
-    return {path:x,target,pkg:await getJson(target)};
+    mbshBridge.console.log(`- origin ${x}`);
+    return{path:x,target,pkg:await getJson(target)};
   }));
 };
-loadPkgs().then(r=>{
-  console.log(r);
-  mbshBridge.console.log(r.map(x=>x.pkg).join(", "));
+loadPkgs().then(async r=>{
+  mbshBridge.console.log("synced");
+  if(mbshBridge.args.length<2){
+    mbshBridge.console.log("\\n\\bgBlack\\RedError:\\End no operation specified (use -h for help)");
+    return;
+  }
+  const{mods,cwd}=mbshBridge,{parsePath}=mbshBridge.lib,
+    log=m=>mbshBridge.console.log(m),
+    err=m=>log(`\\n\\bgBlack\\RedError:\\End ${m}`),
+    msg=e=>e instanceof Error?e.message:String(e),
+    cfgDir=[".config","bpkg"],
+    ver=v=>v.join("."),
+    cmp=(a,b)=>{
+      for(let i=0;i<Math.max(a.length,b.length);i++){
+        const d=(a[i]??0)-(b[i]??0);
+        if(d)return d;
+      }
+      return 0;
+    },
+    isDir=n=>!!n.metadata.typeof.directory,
+    fileMeta=(exec=false)=>{
+      const now=new Date();
+      return{
+        access:{read:{administrators:true,users:true,guests:true},write:{administrators:true,users:false,guests:false}},
+        date:{created:now,modified:now,accessed:now},
+        originalCreator:"bpkg",
+        typeof:{system:false,directory:false,executable:exec},
+      };
+    },
+    dirMeta=()=>({...fileMeta(),originalCreator:"root",typeof:{system:false,directory:true,executable:false}}),
+    split=n=>{
+      const dot=n.lastIndexOf(".");
+      return dot>0?{name:n.slice(0,dot),type:n.slice(dot+1)}:{name:n,type:""};
+    },
+    findFile=(dir,n)=>{
+      const{name,type}=split(n);
+      return Object.entries(mods.getDirectoryContents(dir).data).find(([,v])=>!isDir(v)&&v.name===name&&v.type===type)?.[0];
+    },
+    ensureDir=names=>{
+      const uuids=[];
+      for(const name of names){
+        const hit=Object.entries(mods.getDirectoryContents(uuids).data).find(([,v])=>isDir(v)&&v.name===name);
+        uuids.push(hit?hit[0]:mods.createDirectory(uuids,{name,data:{},metadata:dirMeta()}));
+      }
+      return uuids;
+    },
+    readDb=()=>{
+      try{
+        const dir=mods.getUuidsFromDirectoryNames(cfgDir),id=findFile(dir,"packages.json");
+        return id?JSON.parse(mods.getFilesystemObjectInfo(dir,id).data):{};
+      }catch{
+        return{};
+      }
+    },
+    writeDb=db=>{
+      const dir=ensureDir(cfgDir),id=findFile(dir,"packages.json"),data=JSON.stringify(db,null,2);
+      id?mods.modifyFilesysteObjectAttributes(dir,id,{data}):mods.createFile(dir,{name:"packages",type:"json",data,metadata:fileMeta()});
+    },
+    removeFiles=paths=>{
+      for(const p of paths){
+        const parts=parsePath(p,cwd),n=parts.pop();
+        try{
+          const dir=mods.getUuidsFromDirectoryNames(parts),id=findFile(dir,n);
+          if(id)mods.deleteFilesystemObject(dir,id);
+        }catch{}
+      }
+    },
+    download=({pkg,target})=>Promise.all(pkg.bundledFiles.map(async f=>{
+      const url=new URL(f.src,target).href,res=await fetch(url);
+      if(!res.ok)throw new Error(`${res.status} ${res.statusText} @ ${url}`);
+      return{f,data:await res.text()};
+    })),
+    install=async(entry,db,old)=>{
+      const{pkg,path}=entry,files=await download(entry),written=[];
+      if(old)removeFiles(old.installedFiles);
+      try{
+        for(const{f,data}of files){
+          const dest=parsePath(f.destination,cwd),{name,type}=split(f.name);
+          mods.createFile(ensureDir(dest),{name,type,data,metadata:fileMeta(dest[0]==="bin")});
+          written.push(`/${[...dest,f.name].join("/")}`);
+        }
+      }catch(e){
+        removeFiles(written);
+        if(old)delete db[pkg.name];
+        throw e;
+      }
+      db[pkg.name]={...pkg,path,installedFiles:written};
+    };
+  const op=mbshBridge.args[1];
+  switch(op){
+    case"install":
+    case"update":{
+      const db=readDb(),reqs=mbshBridge.args.slice(2),names=reqs.length?reqs:op==="update"?Object.keys(db):[];
+      if(!names.length){
+        err(op==="update"?"no packages installed":"no packages specified");
+        break;
+      }
+      const missing=names.filter(n=>!r.some(x=>x.pkg.name===n));
+      if(missing.length){
+        err(`package${missing.length>1?"s":""} not found: ${missing.join(", ")}`);
+        break;
+      }
+      for(const n of names){
+        const entry=r.find(x=>x.pkg.name===n),old=db[n],v=entry.pkg.version;
+        if(op==="update"&&!old){
+          err(`${n} is not installed`);
+          continue;
+        }
+        if(old&&cmp(v,old.version)<=0){
+          log(`${n}@${ver(old.version)} is up to date`);
+          continue;
+        }
+        try{
+          await install(entry,db,old);
+          log(old?`Updated ${n} ${ver(old.version)} -> ${ver(v)}`:`Installed ${n}@${ver(v)}`);
+        }catch(e){
+          err(`failed to install ${n}: ${msg(e)}`);
+        }
+      }
+      try{
+        writeDb(db);
+      }catch(e){
+        err(`could not save packages.json: ${msg(e)}`);
+      }
+      break;
+    }
+  }
 }).catch(mbshBridge.console.error);

@@ -4,6 +4,7 @@ import { mbfs, modTypes } from "mb-fs2";
 import { parseLog } from "./logs";
 import { mbsh } from "./store";
 import { SetStateAction } from "jotai";
+import { parsePath } from "./lib";
 const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor as new(...args:string[])=>(...args:unknown[])=>Promise<unknown>;
 const compile=(script:string)=>transform(script,{
   transforms:["typescript","jsx"],
@@ -39,6 +40,7 @@ export const runJsScripts=async(
   keyboardInputBuffer:{getValue:()=>string[]},
   signal:AbortSignal,
   wm:mbsh.wm,
+  args:string[],
 ):Promise<boolean>=>{
   const log=(msg:string)=>{
     const parsed=parseLog(msg);
@@ -67,6 +69,8 @@ export const runJsScripts=async(
     mods,
     vars,
     wm:safeWm,
+    lib:{parsePath},
+    args
   };
   const aborted=new Promise<never>((_,rej)=>{
     if(signal.aborted)return rej(signal.reason);

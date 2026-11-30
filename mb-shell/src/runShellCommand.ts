@@ -123,7 +123,7 @@ export const runShellCommand=(
       };
       const run=(f:mbfs.File):Promise<unknown>|undefined=>{
         if(["bat","sh"].includes(f.type))return interpreter(String(f.data),false);
-        if(f.type==="js")return runJsScripts(String(f.data),scope,mods,logs,setLogs,dirTree,vars,setVars,keyboardInputBuffer,signal,wm);
+        if(f.type==="js")return runJsScripts(String(f.data),scope,mods,logs,setLogs,dirTree,vars,setVars,keyboardInputBuffer,signal,wm,args);
         return undefined;
       };
       const binFile=lookup(["bin"],args[0]);
