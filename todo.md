@@ -2,7 +2,6 @@
 ## general
 - add comments you bum (denial said so)
 - add git submodules for mb-fs2
-- to mb-test, allow notepad style editing to files opened with the browser
 
 
 ## mb-fs2
