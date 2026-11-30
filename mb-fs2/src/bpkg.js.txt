@@ -1,7 +1,10 @@
 const defaultSource="https://raw.githubusercontent.com/Beansite-Dev/bpkg/main/pkglist.json";
 const{mods,cwd}=mbshBridge,{parsePath}=mbshBridge.lib,
+  col={ok:"Green",warn:"Yellow",info:"Cyan",dim:"DarkGray"},
+  paint=(clr,s)=>`\\${clr}${s}\\End`,
   log=m=>mbshBridge.console.log(m),
   err=m=>log(`\\n\\bgBlack\\RedError:\\End ${m}`),
+  warn=m=>log(paint(col.warn,m)),
   msg=e=>e instanceof Error?e.message:String(e),
   cfgDir=[".config","bpkg"],
   ver=v=>v.join("."),
@@ -60,28 +63,33 @@ const{mods,cwd}=mbshBridge,{parsePath}=mbshBridge.lib,
       }catch{}
     }
   },
+  fresh=u=>{
+    const x=new URL(u);
+    if(x.hostname==="raw.githubusercontent.com")x.searchParams.set("t",Date.now());
+    return x.href;
+  },
   getJson=async url=>{
-    const res=await fetch(url);
+    const res=await fetch(fresh(url),{cache:"no-store"});
     if(!res.ok)throw new Error(`${res.status} ${res.statusText} @ ${url}`);
     return res.json();
   },
   loadPkgs=async()=>{
     const saved=readJson("sources.json",[]),sources=Array.isArray(saved)?saved.filter(s=>typeof s==="string"&&s):[],out=[];
     if(!sources.length){
-      log("no sources found in /.config/bpkg/sources.json, using default");
+      warn("no sources found in /.config/bpkg/sources.json, using default");
       sources.push(defaultSource);
     }
-    log("fetching package lists...");
+    log(paint(col.info,"fetching package lists..."));
     for(const source of sources){
-      log(`source ${source}`);
+      log(`source ${paint(col.info,source)}`);
       try{
         const data=await getJson(source),items=await Promise.all(data.pkgs.map(async x=>{
           try{
             const target=new URL(x,source).href,pkg=await getJson(target);
-            log(`- origin ${x}`);
+            log(paint(col.dim,`- origin ${x}`));
             return{source,path:x,target,pkg};
           }catch(e){
-            err(`skipping ${x}: ${msg(e)}`);
+            warn(`skipping ${x}: ${msg(e)}`);
           }
         }));
         out.push(...items.filter(Boolean));
@@ -92,7 +100,7 @@ const{mods,cwd}=mbshBridge,{parsePath}=mbshBridge.lib,
     return out;
   },
   download=({pkg,target})=>Promise.all(pkg.bundledFiles.map(async f=>{
-    const url=new URL(f.src,target).href,res=await fetch(url);
+    const url=new URL(f.src,target).href,res=await fetch(fresh(url),{cache:"no-store"});
     if(!res.ok)throw new Error(`${res.status} ${res.statusText} @ ${url}`);
     return{f,data:await res.text()};
   })),
@@ -118,11 +126,12 @@ const{mods,cwd}=mbshBridge,{parsePath}=mbshBridge.lib,
       return;
     }
     const r=await loadPkgs(),op=mbshBridge.args[1];
-    log("synced");
+    log(paint(col.ok,"synced"));
     switch(op){
       case"install":
       case"update":{
-        const db=readJson("packages.json",{}),reqs=mbshBridge.args.slice(2),names=reqs.length?reqs:op==="update"?Object.keys(db):[],
+        const args=mbshBridge.args.slice(2),force=args.includes("--force"),reqs=args.filter(a=>!a.startsWith("--")),
+          db=readJson("packages.json",{}),names=reqs.length?reqs:op==="update"?Object.keys(db):[],
           pick=(n,old)=>r.find(x=>x.pkg.name===n&&x.source===old?.source)??r.find(x=>x.pkg.name===n);
         if(!names.length){
           err(op==="update"?"no packages installed":"no packages specified");
@@ -139,13 +148,14 @@ const{mods,cwd}=mbshBridge,{parsePath}=mbshBridge.lib,
             err(`${n} is not installed`);
             continue;
           }
-          if(old&&cmp(v,old.version)<=0){
-            log(`${n}@${ver(old.version)} is up to date`);
+          log(paint(col.dim,`${n}: installed ${old?ver(old.version):"none"}, available ${ver(v)} (${entry.source})`));
+          if(old&&!force&&cmp(v,old.version)<=0){
+            log(`${paint(col.info,`${n}@${ver(old.version)}`)} is up to date`);
             continue;
           }
           try{
             await install(entry,db,old);
-            log(old?`Updated ${n} ${ver(old.version)} -> ${ver(v)}`:`Installed ${n}@${ver(v)}`);
+            log(old?`${paint(col.ok,"Updated")} ${paint(col.info,n)} ${ver(old.version)} -> ${paint(col.ok,ver(v))}`:`${paint(col.ok,"Installed")} ${paint(col.info,`${n}@${ver(v)}`)}`);
           }catch(e){
             err(`failed to install ${n}: ${msg(e)}`);
           }
