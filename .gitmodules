@@ -1,0 +1,3 @@
+[submodule "bpkg"]
+	path = bpkg
+	url = https://github.com/Beansite-Dev/bpkg
