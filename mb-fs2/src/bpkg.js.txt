@@ -1,6 +1,6 @@
 const defaultSource="https://raw.githubusercontent.com/Beansite-Dev/bpkg/main/pkglist.json";
 const{mods,cwd}=mbshBridge,{parsePath}=mbshBridge.lib,
-  col={ok:"Green",warn:"Yellow",info:"Cyan",dim:"DarkGray"},
+  col={ok:"Green",warn:"Yellow",info:"Cyan",dim:"Gray"},
   paint=(clr,s)=>`\\${clr}${s}\\End`,
   log=m=>mbshBridge.console.log(m),
   err=m=>log(`\\n\\bgBlack\\RedError:\\End ${m}`),
