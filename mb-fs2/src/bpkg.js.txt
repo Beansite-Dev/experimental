@@ -1,9 +1,17 @@
-//bpkg v1
 const baseUrl="https://raw.githubusercontent.com/Beansite-Dev/bpkg/fbbbb53a95e1a6b0dac7fc5acc76e28bc7732aa7/pkglist.json";
-const response=fetch(baseUrl);
-const data=response.json();
-data.pkgs.forEach(x=>{
-  const relativeTarget=new URL(x,baseUrl).href;
-  const pkgResponse=fetch(relativeTarget);
-  pkgResponse.json();
-});
+const getJson=async url=>{
+  const res=await fetch(url);
+  if(!res.ok)throw new Error(`${res.status} ${res.statusText} @ ${url}`);
+  return res.json();
+};
+const loadPkgs=async()=>{
+  const data=await getJson(baseUrl);
+  return Promise.all(data.pkgs.map(async x=>{
+    const target=new URL(x,baseUrl).href;
+    return {path:x,target,pkg:await getJson(target)};
+  }));
+};
+loadPkgs().then(r=>{
+  console.log(r);
+  mbshBridge.console.log(r.map(x=>x.pkg).join(", "));
+}).catch(mbshBridge.console.error);
