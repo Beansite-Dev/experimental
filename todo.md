@@ -1,7 +1,6 @@
 # Plans
 ## general
 - add comments you bum (denial said so)
-- add git submodules for mb-fs2
 
 ## mb-fs2
 - none :)
