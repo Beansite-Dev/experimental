@@ -12,7 +12,7 @@ export const configs={
   padding: 2px;
   gap: 2px;
   backdrop-filter: blur(8px);
-  color: #101010;
+  &,*{color: #101010;}
   .mb-titlebar{
     display: flex;
     justify-content: flex-start;

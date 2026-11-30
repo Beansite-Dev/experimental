@@ -10,7 +10,25 @@ const Browser=({scope,fsMod,directoryTree}:{
   fsMod:ReturnType<typeof useFileSystem>[3];
   directoryTree:string[];
 }):ReactElement=>{
-  const[openFile,setOpenFile]=useState<mbfs.File|null>(null);
+  const[openFile,setOpenFile]=useState<{uuid:string,path:string[],file:mbfs.File}|null>(null);
+  const[buffer,setBuffer]=useState("");
+  const open=(uuid:string,file:mbfs.File)=>{
+    setOpenFile({uuid,path:[...directoryTree],file});
+    setBuffer(typeof file.data==="string"?file.data:"");
+  };
+  const editable=!!openFile&&typeof openFile.file.data==="string";
+  const dirty=!!openFile&&buffer!==openFile.file.data;
+  const save=()=>{
+    if(!openFile)return;
+    const{uuid,path,file}=openFile;
+    try{
+      fsMod.modifyFilesysteObjectAttributes(path,uuid,{
+        data:buffer,
+        metadata:{...file.metadata,date:{...file.metadata.date,modified:new Date()}},
+      });
+      setOpenFile({...openFile,file:{...file,data:buffer}});
+    }catch(e){alert((e as Error).message);}
+  };
   return(<><div className="browser">
     <div className="nav">
       <span>browser</span>
@@ -84,7 +102,7 @@ const Browser=({scope,fsMod,directoryTree}:{
       const n=scope.data[x],m=n.metadata as {typeof?:{directory?:boolean}}|undefined;
       return(<div className="child" key={x} onClick={()=>{
         if(m?.typeof?.directory)fsMod.enterDirectoryFromScope(x);
-        else setOpenFile(n as mbfs.File);
+        else open(x,n as mbfs.File);
       }}>
         <span>{n.name as string}</span>
         <span>{(m?.typeof?.directory?"[dir]":`.${(scope.data[x]as mbfs.File).type}`)as string}</span>
@@ -102,22 +120,29 @@ const Browser=({scope,fsMod,directoryTree}:{
           fsMod.modifyFilesysteObjectAttributes(directoryTree,x,{name:prompt("new name?")||n.name});
         }}>rename</button>
         {!m?.typeof?.directory?
-        <button onClick={(e)=>{
-          e.preventDefault();
-          e.stopPropagation();
-          //@ts-expect-error
-          fsMod.modifyFilesysteObjectAttributes(directoryTree,x,{type:prompt("new type?")||n.type});
-        }}>change type</button>:null}
+          <button onClick={(e)=>{
+            e.preventDefault();
+            e.stopPropagation();
+            //@ts-expect-error
+            fsMod.modifyFilesysteObjectAttributes(directoryTree,x,{type:prompt("new type?")||n.type});
+          }}>change type</button>:null}
       </div>);
     })}
   </div><br/>
   {openFile?<div className="openFile">
     <div style={{marginBottom:"2px"}} className="nav">
-      {`${openFile.name}.${openFile.type}`}
+      {`${openFile.file.name}.${openFile.file.type}`}{dirty?" *":""}
       <div className="hrv"/>
       <button onClick={()=>setOpenFile(null)}>close file</button>
+      <button disabled={!editable||!dirty} onClick={save}>save buffer</button>
     </div>
-    {openFile.data as string}
+    <textarea
+      id="notepad"
+      value={buffer}
+      readOnly={!editable}
+      onChange={e=>setBuffer(e.target.value)}
+      onKeyDown={e=>{if((e.ctrlKey||e.metaKey)&&e.key==="s"){e.preventDefault();save();}}}
+    />
   </div>:null}<br/></>);
 };
 const Shell=({logs,mods,dirTree,textAreaInputs,running}:{

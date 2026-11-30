@@ -134,9 +134,10 @@ textarea {
   width: 100% !important;
   flex-grow: 1 !important;
   min-height: .75rem;
-  height: auto;
+  height: 10rem;
   overflow: hidden;
   line-height: 1;
+  overflow-y: auto;
   background: #151515;
   border: none !important;
   color: #fff;
