@@ -35,6 +35,9 @@ body {
   border: 1px solid #909090;
   overflow: auto;
   padding: 2px;
+  textarea {
+    height: 15rem !important;
+  }
 }
 .nav {
   width: 100%;
@@ -134,7 +137,7 @@ textarea {
   width: 100% !important;
   flex-grow: 1 !important;
   min-height: .75rem;
-  height: 10rem;
+  height: auto;
   overflow: hidden;
   line-height: 1;
   overflow-y: auto;
