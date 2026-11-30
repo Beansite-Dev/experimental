@@ -9,7 +9,6 @@
 - there should be a js bridge function to be able to read, modify, and create the directory in `/.config`
 - implement commands
   - create nano with js/sh (and put it under future pkg manager)
-  - add a sources config in `/.config` for bpkg
 - shell file scripts will not properly use redirect operators
 
 ## mb-win

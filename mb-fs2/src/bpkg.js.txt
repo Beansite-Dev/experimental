@@ -122,7 +122,7 @@ const{mods,cwd}=mbshBridge,{parsePath}=mbshBridge.lib,
   },
   main=async()=>{
     if(mbshBridge.args.length<2){
-      err("no operation specified (use -h for help)");
+      err("no operation specified (run \"bpkg help\" for help)");
       return;
     }
     const r=await loadPkgs(),op=mbshBridge.args[1];
@@ -167,6 +167,9 @@ const{mods,cwd}=mbshBridge,{parsePath}=mbshBridge.lib,
         }
         break;
       }
+      case"install":
+        mbshBridge.console.log("Available operations:\\n  - install\\n  - update\\n  - remove");
+      break;
       default:
         err(`unknown operation: ${op}`);
     }
