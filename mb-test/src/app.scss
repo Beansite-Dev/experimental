@@ -57,6 +57,21 @@ body {
     font-size: .65rem;
   }
 }
+.pathDisplay {
+  height: 2.5rem;
+  width: 100%;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  flex-direction: row;
+  font-size: 1rem;
+  padding: 0 .25rem;
+  gap: .25rem;
+  border: 1px solid #909090;
+  background: #151515;
+  color: #fff;
+  font-family: monospace;
+}
 .hrv {
   height: calc(100% - .5rem);
   width: 0px;

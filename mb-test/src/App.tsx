@@ -98,6 +98,11 @@ const Browser=({scope,fsMod,directoryTree}:{
         });
       }}>+dir</button>
     </div>
+    <div className="pathDisplay">
+      <span>
+        /{fsMod.getNamesFromUuids(fsMod.getCurrentDirTree()).join("/")}
+      </span>
+    </div>
     {Object.keys(scope.data).map(x=>{
       const n=scope.data[x],m=n.metadata as {typeof?:{directory?:boolean}}|undefined;
       return(<div className="child" key={x} onClick={()=>{
