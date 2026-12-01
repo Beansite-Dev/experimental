@@ -100,7 +100,9 @@ const Browser=({scope,fsMod,directoryTree}:{
     </div>
     <div className="pathDisplay">
       <span>
-        /{fsMod.getNamesFromUuids(fsMod.getCurrentDirTree()).join("/")}
+        {fsMod.getNamesFromUuids(fsMod.getCurrentDirTree()).map(x=><>
+          /<button className="pathEntry">{x}</button>
+        </>)}
       </span>
     </div>
     {Object.keys(scope.data).map(x=>{

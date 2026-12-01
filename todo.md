@@ -2,6 +2,8 @@
 ## general
 - add comments you bum (denial said so)
 
+## mb-test
+- make buttons in current directory bar functional
 ## mb-fs2
 - none :)
 

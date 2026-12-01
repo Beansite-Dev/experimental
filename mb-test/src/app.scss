@@ -72,6 +72,11 @@ body {
   color: #fff;
   font-family: monospace;
 }
+.pathEntry:hover{
+  transition:0.15s;
+  background: #ffffff;
+  color: #151515;
+}
 .hrv {
   height: calc(100% - .5rem);
   width: 0px;
