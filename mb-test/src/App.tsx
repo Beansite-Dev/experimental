@@ -99,11 +99,17 @@ const Browser=({scope,fsMod,directoryTree}:{
       }}>+dir</button>
     </div>
     <div className="pathDisplay">
-      <span>
-        {fsMod.getNamesFromUuids(fsMod.getCurrentDirTree()).map(x=><>
-          /<button className="pathEntry">{x}</button>
-        </>)}
-      </span>
+      <button 
+        onClick={()=>fsMod.enterDirectoryFromPath([])}
+        className="pathEntry" 
+        style={{color:"#909090"}}>(root)</button>
+      <span>/</span>
+      {fsMod.getNamesFromUuids(fsMod.getCurrentDirTree()).map((x,i)=><Fragment key={btoa(x)}>
+        <button className="pathEntry" onClick={(x)=>{
+          fsMod.enterDirectoryFromPath(fsMod.getCurrentDirTree().slice(0,i+1));
+        }}>{x}</button>
+        <span>/</span>
+      </Fragment>)}
     </div>
     {Object.keys(scope.data).map(x=>{
       const n=scope.data[x],m=n.metadata as {typeof?:{directory?:boolean}}|undefined;
