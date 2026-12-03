@@ -14,7 +14,13 @@
 - implement commands
   - create nano with js/sh (and put it under future pkg manager)
   - to bpkg, add a query command
-- shell file scripts will not properly use redirect operators
+- shell file scripts will not properly use redirect operators\
+
+## bpkg
+  - add bpkg list
+    - "--all" every bpkg that exists (installed or not)
+    - "--installed" any package that the user has installed
+    - "--not-installed" any package that hsnt been installed
 
 ## mb-win
 - add easy themeing system via properties
