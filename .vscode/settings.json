@@ -4,7 +4,7 @@
   "terminal.integrated.localEchoEnabled": "off",
   "terminal.integrated.fontSize": 16,
   "workbench.startupEditor": "none",
-  "editor.fontFamily": "'FiraCode Nerd Font', 'Droid Sans Mono', 'monospace'",
+  "editor.fontFamily": "'FiraCode Nerd Font', 'Fira Code', 'Droid Sans Mono', 'monospace'",
   "terminal.integrated.fontFamily": "'FiraCode Nerd Font Mono'",
   "editor.fontWeight": "normal",
   "editor.fontSize": 22,
