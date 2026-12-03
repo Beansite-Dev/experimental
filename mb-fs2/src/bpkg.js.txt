@@ -207,8 +207,9 @@ const{mods,cwd}=mbshBridge,{parsePath}=mbshBridge.lib,
           const info=db[inputPkg];
           if(!info){
             err(`Package ${inputPkg} is not installed`);
+            continue;
           }
-          log(`${inputPkg}: v${ver(info.version)}`);
+          log(paint(col.info,`${inputPkg}@${ver(info.version)}`));
         }
         break;
       default:
