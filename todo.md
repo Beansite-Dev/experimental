@@ -5,6 +5,7 @@
 ## mb-test
 - make it so you can paste in a path to go to in file browser
   - clicking on empty space in the current dir bar would change it to an input box
+- make it so you can upload files from disk and have them put inside the current scope in browser
 
 ## mb-fs2
 - none :)
