@@ -154,15 +154,15 @@ export const Browser=({scope,fsMod,directoryTree}:{
     })}
   </div><br/>
   {openFile?<div className="openFile">
-    {openFile.data instanceof Blob&&openFile.data.type.startsWith('image/')
-      ?<BlobImageViewer imageBlob={openFile.data}/>
-      :null}
     <div style={{marginBottom:"2px"}} className="nav">
       {`${openFile.file.name}.${openFile.file.type}`}{dirty?" *":""}
       <div className="hrv"/>
       <button onClick={()=>setOpenFile(null)}>close file</button>
       <button disabled={!editable||!dirty} onClick={save}>save buffer</button>
     </div>
+    {openFile.file.data instanceof Blob&&openFile.file.data.type.startsWith('image/')
+      ?<BlobImageViewer imageBlob={openFile.file.data}/>
+      :null}
     <textarea
       id="notepad"
       value={buffer}
