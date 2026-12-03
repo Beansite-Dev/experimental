@@ -195,7 +195,21 @@ const{mods,cwd}=mbshBridge,{parsePath}=mbshBridge.lib,
       case"help":
         log("Available operations:\\n  - install *package*\\n  - update *package*\\n  - remove *package*\\n  - version *package*\\n  - --version");
         break;
-      case"version"://get version of package. Can be fetched from db file at /.config/bpkg/packages.json
+      case"version":
+        // get version of package.
+        // Can be fetched from db file at /.config/bpkg/packages.json
+        const args=mbshBridge.args.slice(2),db=readJson("packages.json",{});
+        if(args.length < 1){
+          err("no package specified");
+          break;
+        }
+        for(const inputPkg of args){
+          const info=db[inputPkg];
+          if(!info){
+            err(`Package ${inputPkg} is not installed`);
+          }
+          log(`${inputPkg}: v${ver(info.version)}`);
+        }
         break;
       default:
         if(mbshBridge.args.includes("--version")){
