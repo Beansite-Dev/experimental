@@ -4,6 +4,7 @@ import { Log, useShell } from "mb-shell";
 import { Taskbar, useWindows, useWmConfig, WinHost, type mbwin } from "mb-win";
 import "./app.scss";
 import "mb-shell/style.css";
+import { uploadFile } from "./fileUploadHandler";
 // import "mb-win/style.css";//!not needed anyore
 const Browser=({scope,fsMod,directoryTree}:{
   scope:mbfs.Directory;
@@ -18,6 +19,7 @@ const Browser=({scope,fsMod,directoryTree}:{
   };
   const editable=!!openFile&&typeof openFile.file.data==="string";
   const dirty=!!openFile&&buffer!==openFile.file.data;
+  const fileInputRef=useRef<HTMLInputElement>(null);
   const save=()=>{
     if(!openFile)return;
     const{uuid,path,file}=openFile;
@@ -97,6 +99,17 @@ const Browser=({scope,fsMod,directoryTree}:{
           },
         });
       }}>+dir</button>
+      <button onClick={()=>{fileInputRef.current?.click();}}>upload file</button>
+      <input
+        type="file"
+        ref={fileInputRef}
+        onChange={async(e)=>{
+          for(const f of e.target.files??[])
+            try{await uploadFile(fsMod,directoryTree,f)}
+            catch(err){console.error(err)}
+          e.target.value="";
+        }}
+        style={{display:'none'}}/>
     </div>
     <div className="pathDisplay">
       <button 

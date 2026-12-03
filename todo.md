@@ -18,10 +18,10 @@
 - shell file scripts will not properly use redirect operators\
 
 ## bpkg
-  - add bpkg list
-    - "--all" every bpkg that exists (installed or not)
-    - "--installed" any package that the user has installed
-    - "--not-installed" any package that hsnt been installed
+- add bpkg list
+  - "--all" every bpkg that exists (installed or not)
+  - "--installed" any package that the user has installed
+  - "--not-installed" any package that hsnt been installed
 
 ## mb-win
 - add easy themeing system via properties
