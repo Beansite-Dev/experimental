@@ -211,10 +211,12 @@ const{mods,cwd}=mbshBridge,{parsePath}=mbshBridge.lib,
           }
           log(paint(col.info,`${inputPkg}@${ver(info.version)}`));
         }
-        break;}
-      case "list":
+        break;
+      }
+      case "list":{
+        const parsePkgJsonPath=(path)=>path.split('/')[1];
         const params=mbshBridge.args.slice(2);
-        const db=readJson("packages.json",{});
+        const installedPkgs=readJson("packages.json",{});
         const availableOperations = ["--notinstalled", "installed", "all"];
         if(args.length < 1){
           log(`Available operations`);
@@ -223,13 +225,28 @@ const{mods,cwd}=mbshBridge,{parsePath}=mbshBridge.lib,
           }
           break;
         }
-        if(args.includes("--installed")){
-          for(const n of db.length){
-            const info=db[n];
-            log(paint(col.info, `${db[n].name}@${ver(info.version)}`))
+        for(const n of args){
+          if(!availableOperations.includes(args[n])){
+            err(`bpkg: Invalid Operation ${args[n]}`);
+            break;
           }
         }
+        if(args.includes("--installed")){
+          log(`Installed Packages:`)
+          for(const n of installedPkgs.length){
+            const info=installedPkgs[n];
+            log(paint(col.info, `${installedPkgs[n].name}@${ver(info.version)}`))
+          }
+        }
+        const allPkgs=require("./../../bpkg/pkglist.json");//tyler you can change this if you want
+        log("All Packages:")
+        if(args.includes("--all")){
+          allPkgs.pkgs.forEach(pkg=>{
+            pkgName=parsePkgJsonPath(pkg);
+          });
+        }
         break;
+      }
       default:
         if(mbshBridge.args.includes("--version")){
           log(`\\n\\n`+paint("BrightMagenta","          :##%%%=   "));
