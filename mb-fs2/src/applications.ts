@@ -1,6 +1,5 @@
 import type { mbfs } from "./atom.js";
 import bpkg from "./bpkg.js.txt"
-const formatMs=(ms:number)=>`${String(Math.floor(ms / 3600000)).padStart(2, '0')} hours, ${String(Math.floor((ms % 3600000) / 60000)).padStart(2, '0')} minutes`;
 export const applications={
   dialogTest:{
     name:"dialogTest",

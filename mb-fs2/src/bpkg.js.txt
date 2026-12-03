@@ -1,4 +1,5 @@
 const defaultSource="https://raw.githubusercontent.com/Beansite-Dev/bpkg/main/pkglist.json";
+const verNum=[3,5,14];
 const{mods,cwd}=mbshBridge,{parsePath}=mbshBridge.lib,
   col={ok:"Green",warn:"Yellow",info:"Cyan",dim:"Gray"},
   paint=(clr,s)=>`\\${clr}${s}\\End`,
@@ -192,10 +193,24 @@ const{mods,cwd}=mbshBridge,{parsePath}=mbshBridge.lib,
         break;
       }
       case"help":
-        log("Available operations:\\n  - install\\n  - update\\n  - remove");
+        log("Available operations:\\n  - install *package*\\n  - update *package*\\n  - remove *package*\\n  - version *package*\\n  - --version");
+        break;
+      case"version"://get version of package. Can be fetched from db file at /.config/bpkg/packages.json
         break;
       default:
-        err(`unknown operation: ${op}`);
+        if(mbshBridge.args.includes("--version")){
+          mbshBridge.console.log(`\\n\\n`+paint("BrightMagenta","          :##%%%=   "));
+          mbshBridge.console.log(paint("BrightMagenta","         *###%%%%%+ "));
+          mbshBridge.console.log(paint("BrightMagenta","       :+####%%%%%@-"));
+          mbshBridge.console.log(`${paint("BrightMagenta","      =.-####%%%%%@=")}  ------`);
+          mbshBridge.console.log(`${paint("BrightMagenta","   .+*+*#####%%%%%%:")}  Bpkg v${verNum.join(".")}`);
+          mbshBridge.console.log(`${paint("BrightMagenta"," .+*****#####%%%%%- ")}  Copyright (c) 2025-2026 Beansite Dev Group`);
+          mbshBridge.console.log(`${paint("BrightMagenta",".++*****#####%%%%:  ")}  ------`);
+          mbshBridge.console.log(paint("BrightMagenta","-++*****#####%%=    "));
+          mbshBridge.console.log(paint("BrightMagenta",".++*****#####-      "));
+          mbshBridge.console.log(paint("BrightMagenta","  .+****#*-         "));
+        }
+        else err(`unknown operation: ${op}`);
     }
   };
 main().catch(mbshBridge.console.error);
