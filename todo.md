@@ -16,6 +16,7 @@
 - shell file scripts will not properly use redirect operators\
 
 ## bpkg 
+- make bpkg fetch not cache
 - add bpkg list (alias: query)
   - "--all" every bpkg that exists (installed or not)
   - "--installed" any package that the user has installed
