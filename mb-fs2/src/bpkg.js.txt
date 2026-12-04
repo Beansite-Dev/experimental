@@ -7,12 +7,14 @@ const throttleMs=50;
 const statusColors={ok:"Green",warn:"Yellow",info:"Cyan",dim:"Gray",bad:"Red"};
 const aliases={i:"install",u:"update",r:"remove",h:"help",v:"version",l:"list",q:"list",query:"list"};
 const listOps=["--notinstalled","--installed","--all","help"];
-const{mods,cwd,setLogs}=mbshBridge;
+const{mods,cwd}=mbshBridge;
 const{parsePath}=mbshBridge.lib;
+const{setLogs}=mbshBridge;
+const hasLive=typeof setLogs==="function";
 const paint=(clr,s)=>`\\${clr}${s}\\End`;
 const log=m=>mbshBridge.console.log(m);
 const err=m=>log(`\\n\\bgBlack\\RedError:\\End ${m}`);
-const warn=m=>log(paint(col.warn,m));
+const warn=m=>log(paint(statusColors.warn,m));
 const msg=e=>e instanceof Error?e.message:String(e);
 const ver=v=>v.join(".");
 const cmp=(a,b)=>{
@@ -107,10 +109,10 @@ const barSegments=(label,got,total,state)=>{
   const pct=total||state==="done"?`${Math.round(ratio*100)}% `:"";
   const info=state==="fail"?"failed":`${pct}${fmtBytes(got)}`;
   return[
-    {m:`${label} `,clr:col.dim},
-    {m:barSymbols.fill.repeat(fill),clr:state==="fail"?col.bad:col.ok},
-    {m:barSymbols.empty.repeat(barWidth-fill),clr:col.dim},
-    {m:` ${info}`,clr:state==="done"?col.ok:col.info},
+    {m:`${label} [`,clr:statusColors.dim},
+    {m:barSymbols.fill.repeat(fill),clr:state==="fail"?statusColors.bad:statusColors.ok},
+    {m:barSymbols.empty.repeat(barWidth-fill),clr:statusColors.dim},
+    {m:`${paint(statusColors.dim,"]")} ${info}`,clr:state==="done"?statusColors.ok:statusColors.info},
   ].filter(x=>x.m);
 };
 const barParts=(...a)=>barSegments(...a).map(s=>({t:"l",...s}));
@@ -129,7 +131,6 @@ const makeBar=label=>{
     last=now;
     const prev=parts;
     if(state!=="run"){
-      //finished: drop the live line, then print the final bar through the normal logger so it stays in the history
       setLogs(p=>{
         const i=p.indexOf(prev[0]);
         if(i<0)return p;
@@ -187,9 +188,9 @@ const loadPkgs=async()=>{
     warn("no sources found in /.config/bpkg/sources.json, using default");
     sources.push(defaultSource);
   }
-  log(paint(col.info,"fetching package lists..."));
+  log(paint(statusColors.info,"fetching package lists..."));
   for(const source of sources){
-    log(`source ${paint(col.info,source)}`);
+    log(`source ${paint(statusColors.info,source)}`);
     try{
       const data=await getJson(source);
       const items=await Promise.all(data.pkgs.map(async x=>{
@@ -256,7 +257,7 @@ const cmdInstall=async(op,args)=>{
     return;
   }
   const r=await loadPkgs();
-  log(paint(col.ok,"synced"));
+  log(paint(statusColors.ok,"synced"));
   const pick=(n,old)=>r.find(x=>x.pkg.name===n&&x.source===old?.source)??r.find(x=>x.pkg.name===n);
   const missing=names.filter(n=>!pick(n,db[n]));
   if(missing.length){
@@ -271,14 +272,14 @@ const cmdInstall=async(op,args)=>{
       err(`${n} is not installed`);
       continue;
     }
-    log(paint(col.dim,`${n}: installed ${old?ver(old.version):"none"}, available ${ver(v)} (${entry.source})`));
+    log(paint(statusColors.dim,`${n}: installed ${old?ver(old.version):"none"}, available ${ver(v)} (${entry.source})`));
     if(old&&!force&&cmp(v,old.version)<=0){
-      log(`${paint(col.info,`${n}@${ver(old.version)}`)} is up to date`);
+      log(`${paint(statusColors.info,`${n}@${ver(old.version)}`)} is up to date`);
       continue;
     }
     try{
       await install(entry,db,old);
-      log(old?`${paint(col.ok,"Updated")} ${paint(col.info,n)} ${ver(old.version)} -> ${paint(col.ok,ver(v))}`:`${paint(col.ok,"Installed")} ${paint(col.info,`${n}@${ver(v)}`)}`);
+      log(old?`${paint(statusColors.ok,"Updated")} ${paint(statusColors.info,n)} ${ver(old.version)} -> ${paint(statusColors.ok,ver(v))}`:`${paint(statusColors.ok,"Installed")} ${paint(statusColors.info,`${n}@${ver(v)}`)}`);
     }catch(e){
       err(`failed to install ${n}: ${msg(e)}`);
     }
@@ -301,7 +302,7 @@ const cmdRemove=args=>{
     removeFiles(old.installedFiles);
     delete db[n];
     changed=true;
-    log(`${paint(col.ok,"Removed")} ${paint(col.info,`${n}@${ver(old.version)}`)}`);
+    log(`${paint(statusColors.ok,"Removed")} ${paint(statusColors.info,`${n}@${ver(old.version)}`)}`);
   }
   if(changed)save(db);
 };
@@ -318,7 +319,7 @@ const cmdVersion=args=>{
       err(`Package ${n} is not installed`);
       continue;
     }
-    log(paint(col.info,`${n}@${ver(info.version)}`));
+    log(paint(statusColors.info,`${n}@${ver(info.version)}`));
   }
 };
 const cmdList=async args=>{
@@ -333,29 +334,29 @@ const cmdList=async args=>{
     return;
   }
   if(args.includes("help")){
-    log(paint(col.info,"--all"));
+    log(paint(statusColors.info,"--all"));
     log("  Lists all packages available on the bpkg database");
-    log(paint(col.info,"--installed"));
+    log(paint(statusColors.info,"--installed"));
     log("  Lists any packages that the user has installed");
-    log(paint(col.info,"--notinstalled"));
+    log(paint(statusColors.info,"--notinstalled"));
     log("  Lists any packages on the bpkg database that are not installed");
     return;
   }
   const installed=readJson("packages.json",{});
   if(args.includes("--installed")){
     log("Installed Packages:");
-    for(const n in installed)log(paint(col.info,`${n}@${ver(installed[n].version)}`));
+    for(const n in installed)log(paint(statusColors.info,`${n}@${ver(installed[n].version)}`));
   }
   if(!args.includes("--all")&&!args.includes("--notinstalled"))return;
   const data=await getJson(defaultSource);
   const names=data.pkgs.map(pkgNameFromPath);
   if(args.includes("--all")){
     log("All Packages:");
-    for(const n of names)log(paint(col.info,n));
+    for(const n of names)log(paint(statusColors.info,n));
   }
   if(args.includes("--notinstalled")){
     log("Not Installed Packages:");
-    for(const n of names)if(!installed[n])log(paint(col.info,n));
+    for(const n of names)if(!installed[n])log(paint(statusColors.info,n));
   }
 };
 

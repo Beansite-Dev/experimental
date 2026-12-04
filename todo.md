@@ -9,6 +9,9 @@
 - none :)
 
 ## mb-shell
+- add more parameters to get passed from shell to processes
+  - in vars array
+  - add shell resolution (in chars x chars)
 - implement commands
   - create nano with js/sh (and put it under future pkg manager)
 - shell file scripts will not properly use redirect operators
