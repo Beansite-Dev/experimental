@@ -3,6 +3,7 @@ import { type ReactElement, useState, useRef, useEffect } from "react";
 import { Fragment } from "react/jsx-runtime";
 import BlobImageViewer from "./blobViewer";
 import { uploadFile } from "./fileUploadHandler";
+import { parsePath } from "mb-shell";
 export const Browser=({scope,fsMod,directoryTree}:{
   scope:mbfs.Directory;
   fsMod:ReturnType<typeof useFileSystem>[3];
@@ -28,6 +29,15 @@ export const Browser=({scope,fsMod,directoryTree}:{
       });
       setOpenFile({...openFile,file:{...file,data:buffer}});
     }catch(e){alert((e as Error).message);}
+  };
+  const[display,setDisplay]=useState<"none"|"block">("none");
+  const pathEntryInputRef=useRef<HTMLInputElement|null>(null);
+  const pathBarInputHandler=(input:string)=>{
+    const parsedPath=parsePath(
+      input,
+      fsMod.getNamesFromUuids(fsMod.getCurrentDirTree()));
+    const uuidArray=fsMod.getUuidsFromDirectoryNames(parsedPath);
+    fsMod.enterDirectoryFromPath(uuidArray);
   };
   return(<><div className="browser">
     <div className="nav">
@@ -109,14 +119,39 @@ export const Browser=({scope,fsMod,directoryTree}:{
         }}
         style={{display:'none'}}/>
     </div>
-    <div className="pathDisplay">
+    <div className="pathDisplay" onClick={(e)=>{
+      setDisplay("block");
+      setTimeout(()=>pathEntryInputRef.current?.focus(),0);
+    }}>
+      <input
+        type="text"
+        className="pathEntryInput"
+        style={{display}}
+        ref={pathEntryInputRef}
+        onKeyDown={(e)=>{if(e.key=="Enter"){
+          e.preventDefault();
+          pathBarInputHandler(e.currentTarget.value);
+          e.currentTarget.blur();
+        }}}
+        onBlur={(e)=>{
+          e.currentTarget.value=`/${fsMod.getNamesFromUuids(fsMod.getCurrentDirTree()).join("/")}`;
+          setDisplay("none");
+        }}
+        defaultValue={`/${fsMod.getNamesFromUuids(fsMod.getCurrentDirTree()).join("/")}`}
+      />
       <button 
-        onClick={()=>fsMod.enterDirectoryFromPath([])}
+        onClick={(e)=>{
+          e.preventDefault();
+          e.stopPropagation();
+          fsMod.enterDirectoryFromPath([])
+        }}
         className="pathEntry" 
         style={{color:"#909090"}}>(root)</button>
       <span>/</span>
       {fsMod.getNamesFromUuids(fsMod.getCurrentDirTree()).map((x,i)=><Fragment key={btoa(x)}>
-        <button className="pathEntry" onClick={(x)=>{
+        <button className="pathEntry" onClick={(e)=>{
+          e.preventDefault();
+          e.stopPropagation();
           fsMod.enterDirectoryFromPath(fsMod.getCurrentDirTree().slice(0,i+1));
         }}>{x}</button>
         <span>/</span>

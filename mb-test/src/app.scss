@@ -71,11 +71,25 @@ body {
   background: #151515;
   color: #fff;
   font-family: monospace;
+  position: relative;
   .pathEntry {
     height: 1rem;
     padding: 0 .5rem;
     width: fit-content !important;
     border: none !important;
+  }
+  .pathEntryInput {
+    position: absolute;
+    z-index: 9;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    height: 100%;
+    width: 100%;
+    background: white;
+    border: none;
+    color: #101010;
+    outline: none;  
   }
 }
 .pathEntry:hover{

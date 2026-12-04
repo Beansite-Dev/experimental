@@ -1,10 +1,9 @@
 # Plans
 ## general
 - add comments you bum (denial said so)
+- get rid of useless imports
 
 ## mb-test
-- make it so you can paste in a path to go to in file browser
-  - clicking on empty space in the current dir bar would change it to an input box
 
 ## mb-fs2
 - none :)
