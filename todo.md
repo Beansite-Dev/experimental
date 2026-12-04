@@ -15,6 +15,7 @@
   - add max storage by finding out max jotai atom size or whatever is the limiting factor
   - add shell resolution (in chars x chars)
     - this can be calculated i believe using getContentBox or whatever
+- to js compiler, allow js files to register their own library functions to an atom or something, allowing newer files to then use other file's library functions within themselves (under mbshBridge.libRegistry.*/setLibRegistryFunction(name:string,function:whatever) or something like that)
 - shell file scripts will not properly use redirect operators
 
 ## bpkg 
