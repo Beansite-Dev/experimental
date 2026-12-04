@@ -1,6 +1,4 @@
 #!/bin/bash
-# this is assuming that zoxide is installed
-# https://github.com/ajeetdsouza/zoxide
 
 set -e
 
