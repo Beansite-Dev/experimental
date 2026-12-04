@@ -12,6 +12,7 @@
 - add more parameters to get passed from shell to processes
   - in vars array
   - add shell resolution (in chars x chars)
+    - this can be calculated i believe using getContentBox or whatever
 - implement commands
   - create nano with js/sh (and put it under future pkg manager)
 - shell file scripts will not properly use redirect operators
