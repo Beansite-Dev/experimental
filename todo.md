@@ -12,6 +12,7 @@
 ## mb-shell
 - add a LogWrapper component which handles all styling and log mapping automatically
 - add more parameters to get passed from shell to processes in vars array
+  - add a general wm type and/or parameter scheme var so apps can know how to tap into the wm properly and if compatability exists (kinda like wayland and x)
   - add max storage by finding out max jotai atom size or whatever is the limiting factor
   - add shell resolution (in chars x chars)
     - this can be calculated i believe using getContentBox or whatever
