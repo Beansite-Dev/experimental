@@ -193,7 +193,7 @@ const{mods,cwd}=mbshBridge,{parsePath}=mbshBridge.lib,
         break;
       }
       case"help":
-        log("Available operations:\\n  - install *package*\\n  - update *package*\\n  - remove *package*\\n  - version *package*\\n  - --version");
+        log("Available operations:\\n  - install *package*\\n  - update *package*\\n  - remove *package*\\n  - version *package*\\n  - --version\\n  - list *operation*");
         break;
       case"version":{
         // get version of package.
@@ -211,25 +211,52 @@ const{mods,cwd}=mbshBridge,{parsePath}=mbshBridge.lib,
           }
           log(paint(col.info,`${inputPkg}@${ver(info.version)}`));
         }
-        break;}
-      case "list":
-        const params=mbshBridge.args.slice(2);
-        const db=readJson("packages.json",{});
-        const availableOperations = ["--notinstalled", "installed", "all"];
+        break;
+      }
+      case "list":{
+        const parsePkgJsonPath=(path)=>path.split('/')[1];
+        const args=mbshBridge.args.slice(2);
+        const installedPkgs=readJson("packages.json",{});
+        const availableOperations = ["--notinstalled", "--installed", "--all"];
         if(args.length < 1){
           log(`Available operations`);
           for(const n of availableOperations){
-            log(availableOperations[n]);
+            log(n);
           }
           break;
         }
+        for(const n of args){
+          if(!availableOperations.includes(n)){
+            err(`bpkg: Invalid Operation ${n}`);
+            break;
+          }
+        }
         if(args.includes("--installed")){
-          for(const n of db.length){
-            const info=db[n];
-            log(paint(col.info, `${db[n].name}@${ver(info.version)}`))
+          log(`Installed Packages:`)
+          for(const n in installedPkgs){
+            const info=installedPkgs[n];
+            log(paint(col.info, `${n}@${ver(info.version)}`))
+          }
+        }
+        const res=await fetch("https://raw.githubusercontent.com/Beansite-Dev/bpkg/main/pkglist.json");
+        const data=await res.json();
+        const allPkgs=data.pkgs;
+        if(args.includes("--all")){
+          log(`All Packages:`);
+          for(const pkg of allPkgs){
+            const pkgName=parsePkgJsonPath(pkg);
+            log(paint(col.info, pkgName));
+          }
+        }
+        if(args.includes("--notinstalled")){
+          log(`Not Installed Packages:`);
+          for(const pkg of allPkgs){
+            const pkgName=parsePkgJsonPath(pkg);
+            if(!installedPkgs[pkgName]) log(paint(col.info, pkgName));
           }
         }
         break;
+      }
       default:
         if(mbshBridge.args.includes("--version")){
           log(`\\n\\n`+paint("BrightMagenta","          :##%%%=   "));
