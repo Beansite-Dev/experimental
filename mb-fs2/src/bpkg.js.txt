@@ -26,7 +26,7 @@ const{mods,cwd}=mbshBridge,{parsePath}=mbshBridge.lib,
       typeof:{system:false,directory:false,executable:exec},
     };
   },
-  dirMeta=()=>({...fileMeta(),originalCreator:"root",typeof:{system:false,directory:true,executable:false}}),
+  dirMeta=()=>({...fileMeta(),originalCreator:"bpkg",typeof:{system:false,directory:true,executable:false}}),
   split=n=>{
     const dot=n.lastIndexOf(".");
     return dot>0?{name:n.slice(0,dot),type:n.slice(dot+1)}:{name:n,type:""};
