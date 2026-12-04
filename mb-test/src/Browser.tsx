@@ -119,7 +119,7 @@ export const Browser=({scope,fsMod,directoryTree}:{
         }}
         style={{display:'none'}}/>
     </div>
-    <div className="pathDisplay" onClick={(e)=>{
+    <div className="pathDisplay" onClick={()=>{
       setDisplay("block");
       setTimeout(()=>pathEntryInputRef.current?.focus(),0);
     }}>
