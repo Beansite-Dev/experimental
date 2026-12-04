@@ -17,14 +17,16 @@
 
 ## bpkg 
 - make bpkg fetch not cache
-- add bpkg list (alias: query)
-  - "--all" every bpkg that exists (installed or not)
-  - "--installed" any package that the user has installed
-  - "--not-installed" any package that hsnt been installed
+- add alias "query" for bpkg list
+- bpkg update --all
+  - update every pkg that is installed (that is not up to date)
 
 ## mb-win
 - add easy themeing system via properties
 - add an enum package with the same icons from beansite 8.1
+- pwa's?
+  - allow creating an "app" that is an embed of a website
+  - block it from causing infinity mirror (or not)
 
 ## beansite 8.2 (placeholder name)
 - make filesystem persistent
