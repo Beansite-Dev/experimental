@@ -14,9 +14,7 @@
 - shell file scripts will not properly use redirect operators
 
 ## bpkg 
-- add help command to bpkg list
-- bpkg update --all (i was about to add this lol -t)
-  - update every pkg that is installed (that is not up to date)
+- update every pkg that is installed (that is not up to date)
 
 ## mb-win
 - add easy themeing system via properties
