@@ -4,6 +4,8 @@ import { Taskbar, useWindows, useWmConfig, WinHost, type mbwin } from "mb-win";
 import "./app.scss";
 import "mb-shell/style.css";
 import { Browser } from "./Browser";
+import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
+import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 const Shell=({logs,mods,dirTree,textAreaInputs,running}:{
   logs:ReturnType<typeof useShell>[0];
   dirTree:ReturnType<typeof useShell>[5];
@@ -54,6 +56,11 @@ const WinWrapper=({open,close,focus}:{
       <WinHost/>
     </div>
   </div>;
+};
+const JsonViewer=({data}:{data:string})=>{
+  return<SyntaxHighlighter language="json" style={vscDarkPlus}>
+    {data}
+  </SyntaxHighlighter>;
 }
 export const App=({}):ReactElement=>{
   const wmDir=useWmConfig();
@@ -82,13 +89,10 @@ export const App=({}):ReactElement=>{
     <Shell {...{logs,mods:fsMod,dirTree:directoryTree,textAreaInputs,running}}/>
     <Browser {...{scope,fsMod,directoryTree}}/>
     <hr/>
-    <span style={{minHeight:"1rem !important",display:"block"}}>
-      dir tree: {fsMod.getNamesFromUuids(directoryTree).join("/")||"(empty...)"}
-    </span>
-    <hr/>
     <button className={tab===0?"active":""} onClick={()=>setTab(0)}>Current Scope</button>
     <button className={tab===1?"active":""} onClick={()=>setTab(1)}>Full Filesystem</button><br/>
-    {tab===0?JSON.stringify(scope,null,"  "):null}
-    {tab===1?JSON.stringify(filesystem,null,"  "):null}
+    <JsonViewer
+      data={tab===0?JSON.stringify(scope,null,"  ")
+      :tab===1?JSON.stringify(filesystem,null,"  "):""}/>
   </>;
 };
