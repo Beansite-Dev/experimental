@@ -248,6 +248,13 @@ const{mods,cwd}=mbshBridge,{parsePath}=mbshBridge.lib,
             log(paint(col.info, pkgName));
           }
         }
+        if(args.includes("--notinstalled")){
+          log(`Not Installed Packages:`);
+          for(const pkg of allPkgs){
+            const pkgName=parsePkgJsonPath(pkg);
+            if(!installedPkgs[pkgName]) log(paint(col.info, pkgName));
+          }
+        }
         break;
       }
       default:
