@@ -225,7 +225,7 @@ const{mods,cwd}=mbshBridge,{parsePath}=mbshBridge.lib,
         const parsePkgJsonPath=(path)=>path.split('/')[1];
         const args=mbshBridge.args.slice(2);
         const installedPkgs=readJson("packages.json",{});
-        const availableOperations = ["--notinstalled", "--installed", "--all"];
+        const availableOperations = ["--notinstalled", "--installed", "--all", "help"];
         if(args.length < 1){
           log(`Available operations`);
           for(const n of availableOperations){
@@ -238,6 +238,15 @@ const{mods,cwd}=mbshBridge,{parsePath}=mbshBridge.lib,
             err(`bpkg: Invalid Operation ${n}`);
             break;
           }
+        }
+        if(args.includes("help")){
+          log(paint(col.info, "--all"));
+          log("  Lists all packages available on the bpkg database");
+          log(paint(col.info, "--installed"));
+          log("  Lists any packages that the user has installed");
+          log(paint(col.info, "--notinstalled"));
+          log("  Lists any packages on the bpkg database that are not installed");
+          break;
         }
         if(args.includes("--installed")){
           log(`Installed Packages:`)
