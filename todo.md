@@ -5,7 +5,6 @@
 ## mb-test
 - make it so you can paste in a path to go to in file browser
   - clicking on empty space in the current dir bar would change it to an input box
-- Allow browser to open images
 
 ## mb-fs2
 - none :)
@@ -16,9 +15,8 @@
 - shell file scripts will not properly use redirect operators\
 
 ## bpkg 
-- make bpkg fetch not cache
-- add alias "query" for bpkg list
-- bpkg update --all
+- add help command to bpkg list
+- bpkg update --all (i was about to add this lol -t)
   - update every pkg that is installed (that is not up to date)
 
 ## mb-win
