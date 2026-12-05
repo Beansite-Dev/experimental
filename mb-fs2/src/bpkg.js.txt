@@ -12,11 +12,11 @@ const{parsePath}=mbshBridge.lib;
 const{setLogs}=mbshBridge;
 const hasLive=typeof setLogs==="function";
 const paint=(clr,s)=>`\\${clr}${s}\\End`;
-const log=m=>mbshBridge.console.log(m);
-const err=m=>log(`\\n\\bgBlack\\RedError:\\End ${m}`);
-const warn=m=>log(paint(statusColors.warn,m));
-const msg=e=>e instanceof Error?e.message:String(e);
-const ver=v=>v.join(".");
+const log=(m)=>mbshBridge.console.log(m);
+const err=(m)=>log(`\\n\\bgBlack\\RedError:\\End ${m}`);
+const warn=(m)=>log(paint(statusColors.warn,m));
+const msg=(e)=>e instanceof Error?e.message:String(e);
+const ver=(v)=>v.join(".");
 const cmp=(a,b)=>{
   for(let i=0;i<Math.max(a.length,b.length);i++){
     const d=(a[i]??0)-(b[i]??0);
@@ -24,9 +24,9 @@ const cmp=(a,b)=>{
   }
   return 0;
 };
-const fmtBytes=n=>n<1024?`${n} B`:n<1048576?`${(n/1024).toFixed(1)} KB`:`${(n/1048576).toFixed(1)} MB`;
-const shortName=url=>new URL(url).pathname.split("/").filter(Boolean).slice(-2).join("/");
-const decode=b=>new TextDecoder().decode(b);
+const fmtBytes=(n)=>n<1024?`${n} B`:n<1048576?`${(n/1024).toFixed(1)} KB`:`${(n/1048576).toFixed(1)} MB`;
+const shortName=(url)=>new URL(url).pathname.split("/").filter(Boolean).slice(-2).join("/");
+const decode=(b)=>new TextDecoder().decode(b);
 const concat=(chunks,len)=>{
   const out=new Uint8Array(len);
   let o=0;
@@ -37,7 +37,7 @@ const concat=(chunks,len)=>{
   return out;
 };
 
-const isDir=n=>!!n.metadata.typeof.directory;
+const isDir=(n)=>!!n.metadata.typeof.directory;
 const fileMeta=(exec=false)=>{
   const now=new Date();
   return{
@@ -48,7 +48,7 @@ const fileMeta=(exec=false)=>{
   };
 };
 const dirMeta=()=>({...fileMeta(),originalCreator:"bpkg",typeof:{system:false,directory:true,executable:false}});
-const split=n=>{
+const split=(n)=>{
   const dot=n.lastIndexOf(".");
   return dot>0?{name:n.slice(0,dot),type:n.slice(dot+1)}:{name:n,type:""};
 };
@@ -56,7 +56,7 @@ const findFile=(dir,n)=>{
   const{name,type}=split(n);
   return Object.entries(mods.getDirectoryContents(dir).data).find(([,v])=>!isDir(v)&&v.name===name&&v.type===type)?.[0];
 };
-const ensureDir=names=>{
+const ensureDir=(names)=>{
   const uuids=[];
   for(const name of names){
     const hit=Object.entries(mods.getDirectoryContents(uuids).data).find(([,v])=>isDir(v)&&v.name===name);
@@ -69,24 +69,19 @@ const readJson=(n,fallback)=>{
     const dir=mods.getUuidsFromDirectoryNames(cfgDir);
     const id=findFile(dir,n);
     return id?JSON.parse(mods.getFilesystemObjectInfo(dir,id).data):fallback;
-  }catch{
-    return fallback;
-  }
+  }catch{return fallback;}
 };
-const writeDb=db=>{
+const writeDb=(db)=>{
   const dir=ensureDir(cfgDir);
   const id=findFile(dir,"packages.json");
   const data=JSON.stringify(db,null,2);
   id?mods.modifyFilesysteObjectAttributes(dir,id,{data}):mods.createFile(dir,{name:"packages",type:"json",data,metadata:fileMeta()});
 };
-const save=db=>{
-  try{
-    writeDb(db);
-  }catch(e){
-    err(`could not save packages.json: ${msg(e)}`);
-  }
+const save=(db)=>{
+  try{writeDb(db);}
+  catch(e){err(`could not save packages.json: ${msg(e)}`);}
 };
-const removeFiles=paths=>{
+const removeFiles=(paths)=>{
   for(const p of paths){
     const parts=parsePath(p,cwd);
     const n=parts.pop();
@@ -98,7 +93,7 @@ const removeFiles=paths=>{
   }
 };
 
-const fresh=u=>{
+const fresh=(u)=>{
   const x=new URL(u);
   if(x.hostname==="raw.githubusercontent.com")x.searchParams.set("t",Date.now());
   return x.href;
@@ -117,7 +112,7 @@ const barSegments=(label,got,total,state)=>{
 };
 const barParts=(...a)=>barSegments(...a).map(s=>({t:"l",...s}));
 const barText=(...a)=>barSegments(...a).map(s=>paint(s.clr,s.m)).join("");
-const makeBar=label=>{
+const makeBar=(label)=>{
   if(!hasLive)return(got,total,state)=>{
     if(state!=="run")log(barText(label,got,total,state));
   };
@@ -148,7 +143,7 @@ const makeBar=label=>{
     });
   };
 };
-const fetchBytes=async url=>{
+const fetchBytes=async(url)=>{
   const update=makeBar(shortName(url));
   let got=0;
   let total=0;
@@ -177,9 +172,8 @@ const fetchBytes=async url=>{
     throw e;
   }
 };
-const getJson=async url=>JSON.parse(decode(await fetchBytes(url)));
-const getText=async url=>decode(await fetchBytes(url));
-
+const getJson=async(url)=>JSON.parse(decode(await fetchBytes(url)));
+const getText=async(url)=>decode(await fetchBytes(url));
 const loadPkgs=async()=>{
   const saved=readJson("sources.json",[]);
   const sources=Array.isArray(saved)?saved.filter(s=>typeof s==="string"&&s):[];
@@ -230,7 +224,7 @@ const install=async(entry,db,old)=>{
   db[pkg.name]={...pkg,source,path,installedFiles:written};
 };
 
-const pkgNameFromPath=path=>path.split("/")[1];
+const pkgNameFromPath=(path)=>path.split("/")[1];
 const printBanner=()=>{
   log(`\\n\\n`+paint("BrightMagenta","          :##%%%=   "));
   log(paint("BrightMagenta","         *###%%%%%+ "));
@@ -244,9 +238,7 @@ const printBanner=()=>{
   log(paint("BrightMagenta","  .+****#*-         "));
 };
 
-const cmdHelp=()=>{
-  log("Available operations:\\n  - install *package* (alias i)\\n  - update *package* (alias u)\\n  - remove *package* (alias r)\\n  - version *package* (alias v)\\n  - --version\\n  - list *operation* (alias q/l)");
-};
+const cmdHelp=()=>log("Available operations:\\n  - install *package* (alias i)\\n  - update *package* (alias u)\\n  - remove *package* (alias r)\\n  - version *package* (alias v)\\n  - --version\\n  - list *operation* (alias q/l)");
 const cmdInstall=async(op,args)=>{
   const force=args.includes("--force");
   const reqs=args.filter(a=>!a.startsWith("--"));
@@ -286,7 +278,7 @@ const cmdInstall=async(op,args)=>{
   }
   save(db);
 };
-const cmdRemove=args=>{
+const cmdRemove=(args)=>{
   const db=readJson("packages.json",{});
   if(!args.length){
     err("no packages specified");
@@ -306,7 +298,7 @@ const cmdRemove=args=>{
   }
   if(changed)save(db);
 };
-const cmdVersion=args=>{
+const cmdVersion=(args)=>{
   //installed versions come from /.config/bpkg/packages.json
   const db=readJson("packages.json",{});
   if(!args.length){
@@ -322,7 +314,7 @@ const cmdVersion=args=>{
     log(paint(statusColors.info,`${n}@${ver(info.version)}`));
   }
 };
-const cmdList=async args=>{
+const cmdList=async(args)=>{
   if(!args.length){
     log("Available operations");
     for(const n of listOps)log(n);
@@ -359,7 +351,6 @@ const cmdList=async args=>{
     for(const n of names)if(!installed[n])log(paint(statusColors.info,n));
   }
 };
-
 const commands={
   install:args=>cmdInstall("install",args),
   update:args=>cmdInstall("update",args),
