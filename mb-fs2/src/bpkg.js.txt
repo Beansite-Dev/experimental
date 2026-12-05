@@ -158,7 +158,7 @@ const fetchBytes=async(url)=>{
       return buf;
     }
     const chunks=[];
-    for(;;){
+    while(true){
       const{done,value}=await reader.read();
       if(done)break;
       chunks.push(value);
