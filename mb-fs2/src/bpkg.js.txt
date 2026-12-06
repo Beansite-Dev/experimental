@@ -17,15 +17,15 @@ const err=(m)=>log(`\\n\\bgBlack\\RedError:\\End ${m}`);
 const warn=(m)=>log(paint(statusColors.warn,m));
 const msg=(e)=>e instanceof Error?e.message:String(e);
 const ver=(v)=>v.join(".");
-const cmp=(a,b)=>{
+const versionChecker=(a,b)=>{
   for(let i=0;i<Math.max(a.length,b.length);i++){
     const d=(a[i]??0)-(b[i]??0);
     if(d)return d;
   }
   return 0;
 };
-const fmtBytes=(n)=>n<1024?`${n} B`:n<1048576?`${(n/1024).toFixed(1)} KB`:`${(n/1048576).toFixed(1)} MB`;
-const shortName=(url)=>new URL(url).pathname.split("/").filter(Boolean).slice(-2).join("/");
+const formatBytes=(n)=>n<1024?`${n} B`:n<1048576?`${(n/1024).toFixed(1)} KB`:`${(n/1048576).toFixed(1)} MB`;
+const shortenName=(url)=>new URL(url).pathname.split("/").filter(Boolean).slice(-2).join("/");
 const decode=(b)=>new TextDecoder().decode(b);
 const concat=(chunks,len)=>{
   const out=new Uint8Array(len);
@@ -92,7 +92,6 @@ const removeFiles=(paths)=>{
     }catch{}
   }
 };
-
 const fresh=(u)=>{
   const x=new URL(u);
   if(x.hostname==="raw.githubusercontent.com")x.searchParams.set("t",Date.now());
@@ -102,7 +101,7 @@ const barSegments=(label,got,total,state)=>{
   const ratio=state==="done"?1:total?Math.min(got/total,1):0;
   const fill=Math.round(ratio*barWidth);
   const pct=total||state==="done"?`${Math.round(ratio*100)}% `:"";
-  const info=state==="fail"?"failed":`${pct}${fmtBytes(got)}`;
+  const info=state==="fail"?"failed":`${pct}${formatBytes(got)}`;
   return[
     {m:`${label} [`,clr:statusColors.dim},
     {m:barSymbols.fill.repeat(fill),clr:state==="fail"?statusColors.bad:statusColors.ok},
@@ -113,9 +112,7 @@ const barSegments=(label,got,total,state)=>{
 const barParts=(...a)=>barSegments(...a).map(s=>({t:"l",...s}));
 const barText=(...a)=>barSegments(...a).map(s=>paint(s.clr,s.m)).join("");
 const makeBar=(label)=>{
-  if(!hasLive)return(got,total,state)=>{
-    if(state!=="run")log(barText(label,got,total,state));
-  };
+  if(!hasLive)return(got,total,state)=>{if(state!=="run")log(barText(label,got,total,state));};
   const first=barParts(label,0,0,"run");
   let parts=first;
   let last=0;
@@ -144,7 +141,7 @@ const makeBar=(label)=>{
   };
 };
 const fetchBytes=async(url)=>{
-  const update=makeBar(shortName(url));
+  const update=makeBar(shortenName(url));
   let got=0;
   let total=0;
   try{
@@ -237,7 +234,6 @@ const printBanner=()=>{
   log(paint("BrightMagenta",".++*****#####-      "));
   log(paint("BrightMagenta","  .+****#*-         "));
 };
-
 const cmdHelp=()=>log("Available operations:\\n  - install *package* (alias i)\\n  - update *package* (alias u)\\n  - remove *package* (alias r)\\n  - version *package* (alias v)\\n  - --version\\n  - list *operation* (alias q/l)");
 const cmdInstall=async(op,args)=>{
   const force=args.includes("--force");
@@ -265,16 +261,14 @@ const cmdInstall=async(op,args)=>{
       continue;
     }
     log(paint(statusColors.dim,`${n}: installed ${old?ver(old.version):"none"}, available ${ver(v)} (${entry.source})`));
-    if(old&&!force&&cmp(v,old.version)<=0){
+    if(old&&!force&&versionChecker(v,old.version)<=0){
       log(`${paint(statusColors.info,`${n}@${ver(old.version)}`)} is up to date`);
       continue;
     }
     try{
       await install(entry,db,old);
       log(old?`${paint(statusColors.ok,"Updated")} ${paint(statusColors.info,n)} ${ver(old.version)} -> ${paint(statusColors.ok,ver(v))}`:`${paint(statusColors.ok,"Installed")} ${paint(statusColors.info,`${n}@${ver(v)}`)}`);
-    }catch(e){
-      err(`failed to install ${n}: ${msg(e)}`);
-    }
+    }catch(e){err(`failed to install ${n}: ${msg(e)}`);}
   }
   save(db);
 };
