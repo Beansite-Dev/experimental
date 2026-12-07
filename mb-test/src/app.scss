@@ -27,8 +27,10 @@ body {
   }
 }
 .openFile {
-  height: fit-content;
+  height: 20rem;
+  resize: none;
   width: 35rem;
+  .token.operator,.token.entity,.token.url{background:none!important}
   max-width: 100vw;
   max-height: 100vh;
   display: block;

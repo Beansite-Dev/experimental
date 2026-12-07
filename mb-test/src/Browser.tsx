@@ -4,6 +4,13 @@ import { Fragment } from "react/jsx-runtime";
 import BlobImageViewer from "./blobViewer";
 import { uploadFile } from "./fileUploadHandler";
 import { parsePath } from "mb-shell";
+import EditorImport from 'react-simple-code-editor';
+const Editor=((EditorImport as any).default??EditorImport) as typeof EditorImport;
+//@ts-ignore
+import { highlight, languages } from 'prismjs/components/prism-core';
+import 'prismjs/components/prism-clike';
+import 'prismjs/components/prism-javascript';
+import 'prismjs/themes/prism.css';
 export const Browser=({scope,fsMod,directoryTree}:{
   scope:mbfs.Directory;
   fsMod:ReturnType<typeof useFileSystem>[3];
@@ -198,12 +205,28 @@ export const Browser=({scope,fsMod,directoryTree}:{
     {openFile.file.data instanceof Blob&&openFile.file.data.type.startsWith('image/')
       ?<BlobImageViewer imageBlob={openFile.file.data}/>
       :null}
-    <textarea
+
+    <Editor
+      value={buffer}
+      onValueChange={setBuffer}
+      readOnly={!editable}
+      highlight={code=>{
+        const g=languages[openFile.file.type];
+        return g?highlight(code,g,openFile.file.type):code.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      }}
+      onKeyDown={e=>{if((e.ctrlKey||e.metaKey)&&e.key==="s"){e.preventDefault();save()}}}
+      padding={10}
+      style={{
+        fontFamily:'"Fira code","Fira Mono",monospace',
+        fontSize:12,
+      }}
+    />
+    {/* <textarea
       id="notepad"
       value={buffer}
       readOnly={!editable}
       onChange={e=>setBuffer(e.target.value)}
       onKeyDown={e=>{if((e.ctrlKey||e.metaKey)&&e.key==="s"){e.preventDefault();save();}}}
-    />
+    /> */}
   </div>:null}<br/></>);
 };

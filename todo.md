@@ -4,7 +4,7 @@
 - get rid of useless imports
 
 ## mb-test
-- add syntax highlighted editor to browser
+- none :)
 
 ## mb-fs2
 - none :)
