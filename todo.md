@@ -3,6 +3,9 @@
 - add comments you bum (denial said so)
 - get rid of useless imports
 
+## Bug Fixes
+- cd enters directory before moving to a new line
+
 ## mb-test
 - none :)
 
