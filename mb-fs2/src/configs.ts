@@ -11,7 +11,7 @@ export const configs={
     [uuidv4()]:mkFile(
       "sources",
       "json",
-      `["https://raw.githubusercontent.com/Beansite-Dev/bpkg/main/pkglist.json"]`,
+      `["https://raw.githubusercontent.com/Beansite-Dev/bpkg/main/repo/pkglist.json"]`,
       meta("bpkg",false,false)
     )
   },meta("root",true,true)),
