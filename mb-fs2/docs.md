@@ -54,20 +54,39 @@ const exampleFile=getFileSystemObjectInfo(
 ```
 
 ### `getUuidsFromDirectoryNames:(names:string[]):string[]`
+Analogous to `getUuidsFromFileNames()`
+
 Returns a `string[]` containing the UUIDs that correspond to the directory names provided.
 names: A `string[]` containing the provided directory names
 
 #### Example:
 ```ts
-const dirNamesToSearch:string[]=['name1','name2','name3']
-//Assume there are valid names in the array.
+const dirNamesToSearch=['name1','name2','name3']
+//Assume these are valid directory names.
 
 const dirUuids:string[]=getUuidsFromDirectoryNames(dirNamesToSearch);
 ```
 
 Also works for arrays with one object
 ```ts
-const fileUuid=getUuidsFromDirectoryNames(["example name"]);
+const fileUuid=getUuidsFromDirectoryNames(["exampleName"]);
+```
+   
+### `getUuidsFromFileNames(names:string[]):string[]`
+Analogous to `getUuidsFromDirectoryNames()`
+
+Returns a `string[]` containing the UUIDs that correspond to the directory names provided.
+names: A `string[]` containing the provided file names
+
+#### Example
+```ts
+const fileNamesToSearch=['name1','name2','name3']
+//Assume these are valid file names
+
+const fileUuids:string[]=getUuidsFromFileNames(fileNamesToSearch);
 ```
 
-
+Also works for arrays with one object
+```ts
+const fileUuid=getUuidsFromFileNames(["exampleName"]);
+```
