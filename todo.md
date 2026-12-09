@@ -17,7 +17,10 @@
 - add more parameters to get passed from shell to processes in vars array
   - add a general wm type and/or parameter scheme var so apps can know how to tap into the wm properly and if compatability exists (kinda like wayland and x)
   - add max storage by finding out max jotai atom size or whatever is the limiting factor
+    - should indexdb storage atom for the filesystem (which can take up more disk space) but keep everything else in ram
   - add shell resolution (in chars x chars)
+    - allow js to detect this by making mb-shell pass a ref, allowing the creator to manually assign the container
+    - if no ref is provided, use the logWrapper dimensions
     - this can be calculated i believe using getContentBox or whatever
 - to js compiler, allow js files to register their own library functions to an atom or something, allowing newer files to then use other file's library functions within themselves (under mbshBridge.libRegistry.*/setLibRegistryFunction(name:string,function:whatever) or something like that)
 - shell file scripts will not properly use redirect operators
