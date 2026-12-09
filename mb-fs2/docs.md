@@ -3,10 +3,71 @@
 ## ModTypes
 
 ### `enterDirectoryFromScope(uuid:string):void`
+Enters a directory using the UUID of a file in the current directory.
 uuid: The UUIDv4 of the directory to enter
 
-Example:
+#### Example:
 ```tsx
 const exampleUuid=uuidv4();
-<button onClick={()=>enterDirectoryFromScope(uuidv4)}>Enter Directory</button>
+return(
+<button onClick={()=>enterDirectoryFromScope(uuidv4)}>Enter Directory</button>)
 ```
+
+### `enterParentDirectory():void`
+Enters the parent directory
+
+#### Example:
+```tsx
+<button onClick={enterParentDirectory}>^ Parent</button>
+```
+
+### `enterDirectoryFromPath(path:string[]):void`
+Enters a directory from a given path, as an `string[]`
+path: The path of the directory to enter
+
+#### Example:
+```tsx
+const examplePath:string[] = ["~","Documents","ExampleDir"];
+return(
+    <button onClick={() =>         enterDirectoryFromPath(examplePath)}>
+    This button enters Documents/ExampleDir
+    </button>
+)
+```
+
+### `getFilesystemObjectInfo(path:string[], uiid:string):mbfs.File|mbfs.Directory`
+Returns the filesystem object, allowing its info to be retrieved.
+path: The path (given as a `string[]`)
+uuid: The uuid of the specific file/directory to search for
+
+#### Example:
+```ts
+const exampleUUID=uuidv4();
+//Assume there is a valid reference to a file
+//which is located in ~/Documents/ExampleDir and
+//has a UUID of exampleUUID.
+
+const exampleFile=getFileSystemObjectInfo(
+    ["~","Documents","ExampleDir"],
+    exampleUUID
+);
+```
+
+### `getUuidsFromDirectoryNames:(names:string[]):string[]`
+Returns a `string[]` containing the UUIDs that correspond to the directory names provided.
+names: A `string[]` containing the provided directory names
+
+#### Example:
+```ts
+const dirNamesToSearch:string[]=['name1','name2','name3']
+//Assume there are valid names in the array.
+
+const dirUuids:string[]=getUuidsFromDirectoryNames(dirNamesToSearch);
+```
+
+Also works for arrays with one object
+```ts
+const fileUuid=getUuidsFromDirectoryNames(["example name"]);
+```
+
+
