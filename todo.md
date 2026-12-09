@@ -28,8 +28,6 @@
 ## bpkg 
 - add command to update every pkg that is installed (that is not up to date)
 - make bpkg a package in of itself so it can be updated using itself (with special access to prevent race conditions)
-- make bpkg repos store older versions
-- make a web interface for updating bpkg (good opertunity to learn rust ig)
 
 ## mb-win
 - add easy themeing system via properties
