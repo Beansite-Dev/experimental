@@ -2,7 +2,7 @@
 
 ## ModTypes
 
-### `enterDirectoryFromScope(uuid:string):void`
+### `enterDirectoryFromScope(uuid:string)=>void`
 uuid: The UUIDv4 of the directory to enter
 
 Example:
