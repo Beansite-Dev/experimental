@@ -90,3 +90,35 @@ Also works for arrays with one object
 ```ts
 const fileUuid=getUuidsFromFileNames(["exampleName"]);
 ```
+
+### `getNamesFromUuids(uuids:string[]):string[]`
+Returns a `string[]` containing the names that correspond to the file/directory UUIDs
+uuids: A `string[]` containing the input UUIDs
+
+#### Example:
+```ts
+const fileUuids:string[]; //Assume this array contains
+//values referencing a valid UUID
+
+const fileNames:string[]=getNamesFromUuids(fileUuids);
+```
+
+Also works for an array with one object
+```ts
+const exampleUuid:string; //Assume this string contains
+//a value referencing a valid UUID
+const fileName=getNamesFromUuids(exampleUuid);
+```
+
+
+### `getFileSystem():void`
+#### TBA
+
+### `getDirectoryContents(path:string[]):mbfs.Directory`
+#### TBA
+
+### `getCurrentScope():string[]`
+#### TBA
+
+### `getCurrentDirTree():string[]`
+#### TBA
