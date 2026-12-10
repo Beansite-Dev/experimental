@@ -1,11 +1,12 @@
 import { useAtom } from "jotai/react";
 import { commandHistoryAtom, keyboardInputBufferAtom, keyboardInputBufferDerivedAtom, logAtom, mbsh, positionInCommandHistoryAtom, variableAtom } from "./store";
-import { ComponentPropsWithoutRef, ComponentPropsWithRef, KeyboardEvent, RefObject, useEffect, useRef, useState } from "react";
+import { Component, ComponentPropsWithoutRef, ComponentPropsWithRef, ComponentType, KeyboardEvent, ReactElement, ReactNode, RefObject, useEffect, useRef, useState } from "react";
 import { mbfs, useFileSystem } from "mb-fs2";
 import { SetStateAction } from "jotai";
 import { runShellCommand } from "./runShellCommand";
-import { clamp, parsePath, parseShell } from "./lib";
+import { clamp, getMaxCharGrid, parsePath, parseShell } from "./lib";
 import { functionMap } from "./interpreterFunctionMap";
+import { LogsWrapper } from "./LogWrapper";
 export const useShell=(wm:mbsh.wm):[
   logs.LogType[],//logs
   ((update: SetStateAction<logs.LogType[]>)=>void),//logs setter
@@ -16,6 +17,7 @@ export const useShell=(wm:mbsh.wm):[
   ReturnType<typeof useFileSystem>[3],//modifier functions
   ComponentPropsWithRef<'textarea'>,//ref for text area
   boolean,//running status
+  // ComponentType<{children?:ReactNode}>,
 ]=>{
   const[logs,setLogs]=useAtom(logAtom);
   const[vars,setVars]=useAtom(variableAtom);

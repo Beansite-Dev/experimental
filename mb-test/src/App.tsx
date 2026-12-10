@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactElement } from "react";
-import { Log, useShell } from "mb-shell";
+import { Log, LogsWrapper, useShell } from "mb-shell";
 import { Taskbar, useWindows, useWmConfig, WinHost, type mbwin } from "mb-win";
 import "./app.scss";
 import "mb-shell/style.css";
@@ -13,24 +13,16 @@ const Shell=({logs,mods,dirTree,textAreaInputs,running}:{
   textAreaInputs:ReturnType<typeof useShell>[7];
   running:boolean;
 }):ReactElement=>{
-  const scrollContainerRef=useRef<HTMLDivElement|null>(null);
-  useEffect(()=>{if(scrollContainerRef.current) 
-    setTimeout(()=>scrollContainerRef.current!.scrollTo({
-      top:scrollContainerRef.current!.scrollHeight,
-      behavior:'smooth',
-    }),100);
-  },[logs]);
-  return<div ref={scrollContainerRef} className="shell">
-    {logs.map((x,i)=><Log logObject={x} key={i}/>)}<br/><br/>
+  return<LogsWrapper {...{logs}}><br/><br/>
     <div 
       style={textAreaInputs.style}
-      // style={{visibility:running?"hidden":"visible"}} 
+      // style={{visibility:running?"hidden":"vissible"}} 
       className="shellInputWrapper"
     >
       /{mods.getNamesFromUuids(dirTree).join("/")}&nbsp;{">"}&nbsp;
       <textarea {...(textAreaInputs as React.ComponentProps<"textarea">)}/><br/>
     </div>
-  </div>;
+  </LogsWrapper>;
 };
 const TestComponent=({}):ReactElement=><h1>this is a test component</h1>;
 const WinWrapper=({open,close,focus}:{

@@ -120,3 +120,36 @@ export const parseShell=(code:string):mbsh.ShellCommand[][]=>
         ...(real.length>1?{i:k}:{}),
       }) as mbsh.ShellCommand);
     });
+
+export const getMaxCharGrid=(element:HTMLDivElement)=>{
+  const style=window.getComputedStyle(element);
+  const paddingX=parseFloat(style.paddingLeft)+parseFloat(style.paddingRight);
+  const paddingY=parseFloat(style.paddingTop)+parseFloat(style.paddingBottom);
+  const availableWidth=element.clientWidth-paddingX;
+  const availableHeight=element.clientHeight-paddingY;
+  const canvas=document.createElement('canvas');
+  const ctx=canvas.getContext('2d');
+  ctx!.font=`${style.fontStyle} ${style.fontVariant} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+  const sampleLength=100;
+  const charWidth=ctx!.measureText('M'.repeat(sampleLength)).width/sampleLength;
+  let lineHeight=parseFloat(style.lineHeight);
+  if(Number.isNaN(lineHeight)){
+    const probe=document.createElement('div');
+    probe.style.cssText = `
+      position: absolute;
+      visibility: hidden;
+      font: ${ctx!.font};
+      line-height: normal;
+      padding: 0;
+      border: 0;
+    `;
+    probe.innerHTML='M<br>'.repeat(10);
+    document.body.appendChild(probe);
+    lineHeight=probe.getBoundingClientRect().height/10;
+    document.body.removeChild(probe);
+  }
+  return{
+    x:Math.floor(availableWidth/charWidth),
+    y:Math.floor(availableHeight/lineHeight)
+  };
+};
