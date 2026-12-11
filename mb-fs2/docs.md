@@ -122,3 +122,86 @@ const fileName=getNamesFromUuids(exampleUuid);
 
 ### `getCurrentDirTree():string[]`
 #### TBA
+
+### `createFile(path:string[],fileData:mbfs.File):string`
+Analogous to `createDirectory()`
+
+Creates a file at the specified path
+path: The path where the file should be created
+data: The file name, type, and metadata
+
+#### Example:
+```tsx
+return(<button onClick={()=>{
+    fsMod.createFile(directoryTree,{
+        name:"README",
+        type:"md",
+        data:"Example File Contents",
+        metadata:{
+            access:{
+                read:{
+                    administrators:true,
+                    users:true,
+                    guests:false,
+                }
+                write:{
+                    administrators:true,
+                    users:false,
+                    guests:false
+                }
+            },
+            date:{
+                created:new Date(),
+                modified:new Date(),
+                accessed:new Date()
+            },
+            originalCreator:"exampleUser",
+            typeof:{
+                system:false,
+                directory:false,
+                executable:false
+            }
+        }
+    }}>Create README</button>)
+```
+
+### `createDirectory(path:string[], fileData:mbfs.Directory):string`
+Analogous to `createFile()`
+
+Creates a file at the specified path
+path: The path where the directory should be created
+data: The directory name and metadata
+
+#### Example:
+```tsx
+return(<button onClick={()=>{
+    fsMod.createDirectory(directoryTree,{
+        name:"ExampleDir",
+        data:{},
+        metadata:{
+            access:{
+                read:{
+                    administrators:true,
+                    users:true,
+                    guests:false,
+                }
+                write:{
+                    administrators:true,
+                    users:false,
+                    guests:false
+                }
+            },
+            date:{
+                created:new Date(),
+                modified:new Date(),
+                accessed:new Date()
+            },
+            originalCreator:"exampleUser",
+            typeof:{
+                system:false,
+                directory:true,
+                executable:false
+            }
+        }
+    }}>Create README</button>)
+```
