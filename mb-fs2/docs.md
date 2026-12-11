@@ -126,7 +126,7 @@ const fileName=getNamesFromUuids(exampleUuid);
 ### `createFile(path:string[],fileData:mbfs.File):string`
 Analogous to `createDirectory()`
 
-Creates a file at the specified path
+Creates a file at the specified path and returns the UUID as a string
 path: The path where the file should be created
 data: The file name, type, and metadata
 
@@ -168,7 +168,7 @@ return(<button onClick={()=>{
 ### `createDirectory(path:string[], fileData:mbfs.Directory):string`
 Analogous to `createFile()`
 
-Creates a file at the specified path
+Creates a directory at the specified path and returns the UUID as a string
 path: The path where the directory should be created
 data: The directory name and metadata
 
@@ -176,6 +176,86 @@ data: The directory name and metadata
 ```tsx
 return(<button onClick={()=>{
     fsMod.createDirectory(directoryTree,{
+        name:"ExampleDir",
+        data:{},
+        metadata:{
+            access:{
+                read:{
+                    administrators:true,
+                    users:true,
+                    guests:false,
+                }
+                write:{
+                    administrators:true,
+                    users:false,
+                    guests:false
+                }
+            },
+            date:{
+                created:new Date(),
+                modified:new Date(),
+                accessed:new Date()
+            },
+            originalCreator:"exampleUser",
+            typeof:{
+                system:false,
+                directory:true,
+                executable:false
+            }
+        }
+    }}>Create README</button>)
+```
+
+### `createFsObject(path:string[],fileData:mbfs.File|mbfs.Directory):string`
+Analogous to `createFile()` and `createDirectory()`
+
+Creates a file or directory at the specified path and returns the UUID as a string
+path: The path at which the FS Object should be instantiated
+fileData: The name, type (if applicable), and metadata of the file/directory
+
+#### Note:
+JS will automatically detect whether the object given for fileData fits the type of File or Directory. If the object does not fit either type, the program will throw an error.
+
+#### Examples:
+To Create File
+```tsx
+return(<button onClick={()=>{
+    fsMod.createFsObject(directoryTree,{
+        name:"README",
+        type:"md",
+        data:"Example File Contents",
+        metadata:{
+            access:{
+                read:{
+                    administrators:true,
+                    users:true,
+                    guests:false,
+                }
+                write:{
+                    administrators:true,
+                    users:false,
+                    guests:false
+                }
+            },
+            date:{
+                created:new Date(),
+                modified:new Date(),
+                accessed:new Date()
+            },
+            originalCreator:"exampleUser",
+            typeof:{
+                system:false,
+                directory:false,
+                executable:false
+            }
+        }
+    }}>Create README</button>)
+```
+
+To Create Directory:
+```tsx
+return(<button onClick={()=>{
+    fsMod.createFsObject(directoryTree,{
         name:"ExampleDir",
         data:{},
         metadata:{
