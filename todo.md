@@ -14,7 +14,8 @@
 
 ## mb-shell
 - Alllow log wrapper to determine colors
-- add more parameters to get passed from shell to processes in vars array
+- Allow using hex codes in parseLogs similar to how built colors are being utilized
+- add more parameters to get passed from shell to processes in vars array$
   - add a general wm type and/or parameter scheme var so apps can know how to tap into the wm properly and if compatability exists (kinda like wayland and x)
   - add max storage by finding out max jotai atom size or whatever is the limiting factor
     - should indexdb storage atom for the filesystem (which can take up more disk space) but keep everything else in ram
