@@ -249,20 +249,36 @@ export const functionMapBase:{[key:string]:shellFunction|void;}={
     const flags:string[]=args.filter(x=>x.startsWith("-")).map(x=>x.replace("-","").split("")).flat();
     const path:string[]=parsePath(filePath,mods.getNamesFromUuids(dirTree));
     const dir=mods.getDirectoryContents(mods.getUuidsFromDirectoryNames(path));
-    const minObjLen:number=getMinLength(Object.keys(dir.data).map(x=>`${dir.data[x].name}${!dir.data[x].metadata.typeof.directory?"."+(dir.data[x] as mbfs.File).type:""}`),1);
-    const lMinNameLen:number=getMinLength(Object.keys(dir.data).map(x=>dir.data[x].metadata.originalCreator),1);
-    if(flags.length==0){setLogs(x=>[...x,
-      ...Object.keys(dir.data).map((key):logs.LogType=>({
-        t:"l",
-        ...dir.data[key].metadata.typeof.directory
-            ?{clr:"Cyan",bold:true}
-          :dir.data[key].metadata.typeof.executable
-            ?{clr:"BrightGreen",bold:true}
-          :{},
-        m:`${dir.data[key].name}${dir.data[key].metadata.typeof.directory?"":`.${(dir.data[key]as mbfs.File).type}`}`.padEnd(minObjLen),
-      })),
-    ]);promise[0](true);}
-    if(flags.includes("l")){setLogs(x=>[...x,
+    const screenX=Math.max(20,Number(vars?.find(x=>x.name==="screenX")?.value)||80);
+    const abbreviate=(s:string,max:number):string=>s.length<=max?s:`${s.slice(0,Math.max(0,max-3))}...`;
+    const labelOf=(key:string):string=>`${dir.data[key].name}${dir.data[key].metadata.typeof.directory?"":`.${(dir.data[key]as mbfs.File).type}`}`;
+    if(flags.length==0){
+      const keys:string[]=Object.keys(dir.data);
+      const longest:number=Math.max(1,getMinLength(keys.map(labelOf),0));
+      const cols:number=Math.max(1,Math.min(keys.length,Math.floor(screenX/(Math.min(longest,screenX-2)+2))));
+      const colWidth:number=Math.min(longest,Math.floor(screenX/cols)-1)+2;
+      setLogs(x=>[...x,
+        ...keys.flatMap((key,i):logs.LogType[]=>[
+          {
+            t:"l",
+            ...dir.data[key].metadata.typeof.directory
+                ?{clr:"Cyan",bold:true}
+              :dir.data[key].metadata.typeof.executable
+                ?{clr:"BrightGreen",bold:true}
+              :{},
+            m:abbreviate(labelOf(key),colWidth-2).padEnd(i===keys.length-1||i%cols===cols-1?0:colWidth),
+          },
+          ...(i<keys.length-1&&i%cols!==cols-1?[]:[{t:"nl"}as logs.LogType]),
+        ]),
+      ]);promise[0](true);
+    }
+    if(flags.includes("l")){
+      const keys:string[]=Object.keys(dir.data);
+      const room:number=Math.max(16,screenX-(10+2+5+13));//perms+link count+size+date
+      const creatorCol:number=getMinLength(keys.map(k=>dir.data[k].metadata.originalCreator),1);
+      const creatorRoom:number=Math.min(creatorCol,Math.max(6,Math.floor((room-Math.min(getMinLength(keys.map(labelOf),1),room/2))/2)));
+      const labelRoom:number=Math.max(4,room-creatorRoom*2);
+      setLogs(x=>[...x,
       {t:"l",m:`total ${JSON.stringify(dir).length} bytes`},{t:"nl"},
       ...Object.keys(dir.data).map((key,i):logs.LogType[]=>([
         {t:"l",
@@ -277,19 +293,20 @@ export const functionMapBase:{[key:string]:shellFunction|void;}={
             dir.data[key].metadata.typeof.directory||dir.data[key].metadata.typeof.executable?"x":"-","."
           ].join(""),
         },{t:"l",m:`1 `,},
-        {t:"l",m:`${dir.data[key].metadata.originalCreator}`.padEnd(lMinNameLen),},
-        {t:"l",m:`${dir.data[key].metadata.originalCreator}`.padEnd(lMinNameLen),},
+        {t:"l",m:abbreviate(dir.data[key].metadata.originalCreator,creatorRoom).padEnd(creatorRoom),},
+        {t:"l",m:abbreviate(dir.data[key].metadata.originalCreator,creatorRoom).padEnd(creatorRoom),},
         {t:"l",m:`${String(clamp(JSON.stringify(dir.data[key]).length,0,4096))}`.padEnd(5),},
         {t:"l",m:lslFormatDateTime(dir.data[key].metadata.date.modified).padEnd(13),},
         {
           t:"l",
           ...dir.data[key].metadata.typeof.directory?{clr:"Cyan",bold:true}
             :dir.data[key].metadata.typeof.executable?{clr:"BrightGreen",bold:true}:{},
-          m:`${dir.data[key].name}${dir.data[key].metadata.typeof.directory?"":`.${(dir.data[key]as mbfs.File).type}`}`,
+          m:abbreviate(labelOf(key),labelRoom),
         },
-        ...(Object.keys(dir.data).length-1>i?[{t:"nl"}as logs.LogType]:[])
+        ...(keys.length-1>i?[{t:"nl"}as logs.LogType]:[])
       ])).flat(),
-    ]);promise[0](true);}
+    ]);promise[0](true);
+    }
   },
   cls:(_command,_scope,_mods,setLogs,promise,):void=>{setLogs([]);promise[0](true);},
   touch:(_command,_scope,mods,_setLogs,promise,dirTree:string[],sudo,vars,setVars,keyboardInputBuffer,signal,stdin,wm,fileName:string):void=>{

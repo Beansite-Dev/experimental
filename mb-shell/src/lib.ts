@@ -103,7 +103,6 @@ export const parseShell=(code:string):mbsh.ShellCommand[][]=>
           buffer="";
           continue;
         }
-        //single "|" is a pipe, "||" is left as literal text since it isn't implemented
         if(c==="|"&&line[k+1]!=="|"&&line[k-1]!=="|"){
           parts.push({subcommand:buffer.trim(),invoker:"|"});
           buffer="";
@@ -121,19 +120,25 @@ export const parseShell=(code:string):mbsh.ShellCommand[][]=>
       }) as mbsh.ShellCommand);
     });
 
-export const getMaxCharGrid=(element:HTMLDivElement)=>{
+export const getMaxCharGrid=(element:HTMLElement):{x:number;y:number}=>{
   const style=window.getComputedStyle(element);
-  const paddingX=parseFloat(style.paddingLeft)+parseFloat(style.paddingRight);
-  const paddingY=parseFloat(style.paddingTop)+parseFloat(style.paddingBottom);
+  const paddingX=(parseFloat(style.paddingLeft)||0)+(parseFloat(style.paddingRight)||0);
+  const paddingY=(parseFloat(style.paddingTop)||0)+(parseFloat(style.paddingBottom)||0);
   const availableWidth=element.clientWidth-paddingX;
   const availableHeight=element.clientHeight-paddingY;
+  if(!(availableWidth>0)||!(availableHeight>0))return{x:0,y:0};
+  const fontSize=parseFloat(style.fontSize)||16;
   const canvas=document.createElement('canvas');
   const ctx=canvas.getContext('2d');
-  ctx!.font=`${style.fontStyle} ${style.fontVariant} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
   const sampleLength=100;
-  const charWidth=ctx!.measureText('M'.repeat(sampleLength)).width/sampleLength;
+  let charWidth=0;
+  if(ctx){
+    ctx.font=`${style.fontStyle} ${style.fontVariant} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    charWidth=ctx.measureText('M'.repeat(sampleLength)).width/sampleLength;
+  }
+  if(!(charWidth>0))charWidth=fontSize*0.6;
   let lineHeight=parseFloat(style.lineHeight);
-  if(Number.isNaN(lineHeight)){
+  if(!(lineHeight>0)){
     const probe=document.createElement('div');
     probe.style.cssText = `
       position: absolute;
@@ -148,8 +153,9 @@ export const getMaxCharGrid=(element:HTMLDivElement)=>{
     lineHeight=probe.getBoundingClientRect().height/10;
     document.body.removeChild(probe);
   }
+  if(!(lineHeight>0))lineHeight=fontSize*1.2;
   return{
-    x:Math.floor(availableWidth/charWidth),
-    y:Math.floor(availableHeight/lineHeight)
+    x:Math.max(0,Math.floor(availableWidth/charWidth)),
+    y:Math.max(0,Math.floor(availableHeight/lineHeight))
   };
 };

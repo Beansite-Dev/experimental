@@ -6,14 +6,13 @@ import "mb-shell/style.css";
 import { Browser } from "./Browser";
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
-const Shell=({logs,mods,dirTree,textAreaInputs,running}:{
-  logs:ReturnType<typeof useShell>[0];
+const Shell=({mods,dirTree,textAreaInputs,running}:{
   dirTree:ReturnType<typeof useShell>[5];
   mods:ReturnType<typeof useShell>[6];
   textAreaInputs:ReturnType<typeof useShell>[7];
   running:boolean;
 }):ReactElement=>{
-  return<LogsWrapper {...{logs}}><br/><br/>
+  return<LogsWrapper><br/><br/>
     <div 
       style={textAreaInputs.style}
       // style={{visibility:running?"hidden":"vissible"}} 
@@ -78,7 +77,7 @@ export const App=({}):ReactElement=>{
   return<>
     <h1>mb-test</h1>
     <WinWrapper {...{open,close,focus}}/>
-    <Shell {...{logs,mods:fsMod,dirTree:directoryTree,textAreaInputs,running}}/>
+    <Shell {...{mods:fsMod,dirTree:directoryTree,textAreaInputs,running}}/>
     <Browser {...{scope,fsMod,directoryTree}}/>
     <hr/>
     <button className={tab===0?"active":""} onClick={()=>setTab(0)}>Current Scope</button>
