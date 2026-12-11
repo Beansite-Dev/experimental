@@ -62,6 +62,7 @@ export const runJsScripts=async(
     reportError,
     scope,
     logs,
+    setLogs,
     dirTree,
     setVars,
     signal,
