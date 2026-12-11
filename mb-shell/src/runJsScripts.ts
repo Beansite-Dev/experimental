@@ -67,7 +67,7 @@ export const runJsScripts=async(
     signal,
     keyboardInputBuffer,
     mods,
-    vars,
+    vars:Object.fromEntries(vars.map((v):[string,string]=>[v.name,v.value])),
     wm:safeWm,
     lib:{parsePath},
     args

@@ -4,8 +4,8 @@
 {
   t:"l"|"nl"|"i" <- l=logs;nl=newlines;i=icons;
   m:string <- on i, this will be an icon id, but typically a string
-  clr:string
-  bg:string
+  clr:string <- a color name ("Red") or a hex code ("#000999")
+  bg:string <- same as clr
 }
 */
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
@@ -17,12 +17,14 @@ import "./logStyles.scss";
 declare global{
   namespace logs{
     interface LogBase{t:"l"|"nl"|"i"|"c";}
-    type Color="Black"|"BrightBlack"|"Gray"|"DarkGray"|"BrightGray"|
+    type ColorName="Black"|"BrightBlack"|"Gray"|"DarkGray"|"BrightGray"|
       "White"|"BrightWhite"|"Blue"|"DarkBlue"|"BrightBlue"|
       "Green"|"DarkGreen"|"BrightGreen"|"Cyan"|"DarkCyan"|"BrightCyan"|
       "Red"|"DarkRed"|"BrightRed"|"Orange"|"DarkOrange"|"BrightOrange"|
       "Magenta"|"DarkMagenta"|"BrightMagenta"|"Yellow"|"DarkYellow"|"BrightYellow"|
-      "Transparent"
+      "Transparent";
+    type HexColor=`#${string}`;
+    type Color=ColorName|HexColor;
     interface LogMessageBase extends LogBase{
       clr?:Color;
       bg?:Color;
@@ -46,7 +48,7 @@ declare global{
     type LogType=logs.LogMessage|logs.Icon|logs.NewLine|logs.Component;
   }
 };
-const colorMap:Record<logs.Color,true>={
+const colorMap:Record<logs.ColorName,true>={
   Black:true,BrightBlack:true,Gray:true,DarkGray:true,BrightGray:true,
   White:true,BrightWhite:true,Blue:true,DarkBlue:true,BrightBlue:true,
   Green:true,DarkGreen:true,BrightGreen:true,Cyan:true,DarkCyan:true,BrightCyan:true,
@@ -54,7 +56,7 @@ const colorMap:Record<logs.Color,true>={
   Magenta:true,DarkMagenta:true,BrightMagenta:true,Yellow:true,DarkYellow:true,BrightYellow:true,
   Transparent:true,
 };
-const colors=Object.keys(colorMap) as logs.Color[];
+const colors=Object.keys(colorMap) as logs.ColorName[];
 type Style={clr?:logs.Color,bg?:logs.Color,bold?:boolean,italic?:boolean,underline?:boolean};
 const tags:{name:string,style:Style}[]=[
   ...colors.map(c=>({name:c,style:{clr:c}})),
@@ -80,6 +82,15 @@ export const parseLog=(src:string):logs.LogType[]=>{
       if(rest.startsWith("End")){flush();stack.pop();i+=4;continue;}
       if(rest.startsWith("n")){flush();out.push({t:"nl"});i+=2;continue;}
       if(rest.startsWith("\\")){buf+="\\";i+=2;continue;}
+      //hex codes, e.g. \#000999 or \bg#000999
+      const hexTag=rest.match(/^(bg)?#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})/);
+      if(hexTag){
+        flush();
+        const hexColor=`#${hexTag[2]}` as logs.Color;
+        stack.push(hexTag[1]?{bg:hexColor}:{clr:hexColor});
+        i+=1+hexTag[0].length;
+        continue;
+      }
       const tag=tags.find(t=>rest.startsWith(t.name));
       if(tag){flush();stack.push(tag.style);i+=1+tag.name.length;continue;}
     }
@@ -88,28 +99,34 @@ export const parseLog=(src:string):logs.LogType[]=>{
   flush();
   return out;
 };
+const isHex=(c?:logs.Color):boolean=>!!c&&c.startsWith("#");
+const hexStyle=(c?:logs.Color,bg?:boolean):Record<string,string>=>isHex(c)?(bg?{backgroundColor:c!}:{color:c!}):{};
 export const Log=({logObject}:{
   logObject:logs.LogType;
 }):ReactElement=>{
+  //@ts-ignore
+  const style={...hexStyle(logObject.clr),...hexStyle(logObject.bg,true)};
   switch(logObject.t){
     case "c":return logObject.c;
     case "l":return<span 
+      style={style}
       className={`
         logMessage 
         ${logObject.bold?"bold":""}
         ${logObject.italic?"italic":""}
         ${logObject.underline?"underline":""}
-        bg${logObject.bg||"Transparent"} 
-        clr${logObject.clr||"White"}
+        ${isHex(logObject.bg)?"":`bg${logObject.bg||"Transparent"}`}
+        ${isHex(logObject.clr)?"":`clr${logObject.clr||"White"}`}
       `.replaceAll("\n"," ")}>{logObject.m}</span>;
     case "nl":return<br/>;
     case "i":return<FontAwesomeIcon 
       icon={logObject.i} 
+      style={style}
       className={`
         logMessage 
         icon 
-        bg${logObject.bg||"Transparent"} 
-        clr${logObject.clr||"White"}
+        ${isHex(logObject.bg)?"":`bg${logObject.bg||"Transparent"}`}
+        ${isHex(logObject.clr)?"":`clr${logObject.clr||"White"}`}
       `.replaceAll("\n"," ")}/>;
     default:throw new InvalidLogObjectError("Invalid log object type");
   };
