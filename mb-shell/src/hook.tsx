@@ -106,7 +106,13 @@ export const useShell=(wm:mbsh.wm):[
       if(!e.relatedTarget&&running)requestAnimationFrame(()=>e.target.focus());
     },
     onKeyDown:(e:KeyboardEvent<HTMLTextAreaElement>)=>{
-      setKeyboardInputBuffer(e.key);
+      //scripts get "Ctrl+s" instead of a bare "s" so they can tell chords apart
+      const chord=`${e.ctrlKey?"Ctrl+":""}${e.altKey?"Alt+":""}`;
+      setKeyboardInputBuffer(chord&&e.key.length===1?`${chord}${e.key}`:e.key);
+      if(running&&e.ctrlKey&&e.key.length===1&&e.code!=="KeyC"){
+        e.preventDefault();
+        e.stopPropagation();
+      }
       if(e.ctrlKey){
         switch(e.code){
           case"KeyC":
