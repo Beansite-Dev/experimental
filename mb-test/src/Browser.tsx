@@ -80,7 +80,7 @@ export const Browser=({scope,fsMod,directoryTree}:{
               directory:false,
               executable:false,
             }
-          },
+          }
         });
       }}>+file</button>
       <button onClick={()=>{
@@ -111,7 +111,7 @@ export const Browser=({scope,fsMod,directoryTree}:{
               directory:true,
               executable:false,
             }
-          },
+          }
         });
       }}>+dir</button>
       <button onClick={()=>{fileInputRef.current?.click();}}>upload file</button>
