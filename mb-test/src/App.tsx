@@ -12,14 +12,15 @@ const Shell=({mods,dirTree,textAreaInputs,running}:{
   textAreaInputs:ReturnType<typeof useShell>[7];
   running:boolean;
 }):ReactElement=>{
-  return<LogsWrapper><br/><br/>
+  return<LogsWrapper>
+    {!running&&<br/>}{!running&&<br/>}
     <div 
       style={textAreaInputs.style}
       // style={{visibility:running?"hidden":"vissible"}} 
       className="shellInputWrapper"
     >
       /{mods.getNamesFromUuids(dirTree).join("/")}&nbsp;{">"}&nbsp;
-      <textarea {...(textAreaInputs as React.ComponentProps<"textarea">)}/><br/>
+      <textarea {...(textAreaInputs as React.ComponentProps<"textarea">)}/>{!running&&<br/>}
     </div>
   </LogsWrapper>;
 };
