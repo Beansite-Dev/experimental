@@ -309,5 +309,5 @@ return(
 #### Note:
 `deleteFilesystemObject()` does not differentiate files from directories. To differentiate, you can use the  `getFilesystemObjectInfo()` function as shown below.
 ```tsx
-const isDirectory:boolean = getFilesystemObjectInfo().metadata.typeof.directory;
+const isDirectory:boolean = getFilesystemObjectInfo(targetFileUuid).metadata.typeof.directory;
 ```
