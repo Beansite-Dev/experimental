@@ -47,10 +47,13 @@ const exampleUUID=uuidv4();
 //which is located in ~/Documents/ExampleDir and
 //has a UUID of exampleUUID.
 
-const exampleFile=getFileSystemObjectInfo(
+const exampleFile:mbfs.File|mbfs.Directory=getFileSystemObjectInfo(
     ["~","Documents","ExampleDir"],
     exampleUUID
 );
+
+const isDirectory:boolean=exampleFile.metadata.typeof.directory;
+// Returns false because the target is a file, not a directory
 ```
 
 ### `getUuidsFromDirectoryNames:(names:string[])=>string[]`
@@ -124,7 +127,7 @@ const fileName=getNamesFromUuids(exampleUuid);
 #### TBA
 
 ### `createFile(path:string[],fileData:mbfs.File)=>string`
-Analogous to `createDirectory()`
+Analogous to `createDirectory()` and `createFsObject()`
 
 Creates a file at the specified path and returns the UUID as a string
 path: The path where the file should be created
@@ -166,7 +169,7 @@ return(<button onClick={()=>{
 ```
 
 ### `createDirectory(path:string[], fileData:mbfs.Directory)=>string`
-Analogous to `createFile()`
+Analogous to `createFile()` and `createFsObject()`
 
 Creates a directory at the specified path and returns the UUID as a string
 path: The path where the directory should be created
@@ -214,7 +217,7 @@ path: The path at which the FS Object should be instantiated
 fileData: The name, type (if applicable), and metadata of the file/directory
 
 #### Note:
-JS will automatically detect whether the object given for fileData fits the type of File or Directory. If the object does not fit either type, the program will throw an error.
+TS will automatically detect whether the object given for fileData fits the type of File or Directory. If the object does not fit either type, the program will throw an error.
 
 #### Examples:
 To Create File
@@ -285,4 +288,26 @@ return(<button onClick={()=>{
             }
         }
     })}}>Create README</button>)
+```
+
+### `deleteFilesystemObject(path:string[],uuidOfFile:string)=>void`
+Inverse of `createFsObject()`
+
+Deletes an FS Object at a specified path
+path: The path of the target FS Object to delete
+uuidOfFile: the UUIDv4 of the target file
+
+#### Example:
+```tsx
+targetFileUuid=uuidv4(); //Assume this UUID points to a real file
+
+return(
+<button onClick={deleteFilesystemObject(directoryTree,targetFileUUid)}>Delete TargetFile</button>
+)
+```
+
+#### Note:
+`deleteFilesystemObject()` does not differentiate files from directories. To differentiate, you can use the  `getFilesystemObjectInfo()` function as shown below.
+```tsx
+const isDirectory:boolean = getFilesystemObjectInfo().metadata.typeof.directory;
 ```
