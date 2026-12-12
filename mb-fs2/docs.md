@@ -2,18 +2,18 @@
 
 ## ModTypes
 
-### `enterDirectoryFromScope(uuid:string):void`
-Enters a directory using the UUID of a file in the current directory.
+### `enterDirectoryFromScope(uuid:string)=>void`
+Enters a directory using the UUID of an FS Object in the current directory.
 uuid: The UUIDv4 of the directory to enter
 
 #### Example:
 ```tsx
 const exampleUuid=uuidv4();
 return(
-<button onClick={()=>enterDirectoryFromScope(uuidv4)}>Enter Directory</button>)
+<button onClick={()=>enterDirectoryFromScope(exampleUuid)}>Enter Directory</button>)
 ```
 
-### `enterParentDirectory():void`
+### `enterParentDirectory()=>void`
 Enters the parent directory
 
 #### Example:
@@ -21,7 +21,7 @@ Enters the parent directory
 <button onClick={enterParentDirectory}>^ Parent</button>
 ```
 
-### `enterDirectoryFromPath(path:string[]):void`
+### `enterDirectoryFromPath(path:string[])=>void`
 Enters a directory from a given path, as an `string[]`
 path: The path of the directory to enter
 
@@ -35,7 +35,7 @@ return(
 )
 ```
 
-### `getFilesystemObjectInfo(path:string[], uiid:string):mbfs.File|mbfs.Directory`
+### `getFilesystemObjectInfo(path:string[], uiid:string)=>mbfs.File|mbfs.Directory`
 Returns the filesystem object, allowing its info to be retrieved.
 path: The path (given as a `string[]`)
 uuid: The uuid of the specific file/directory to search for
@@ -53,7 +53,7 @@ const exampleFile=getFileSystemObjectInfo(
 );
 ```
 
-### `getUuidsFromDirectoryNames:(names:string[]):string[]`
+### `getUuidsFromDirectoryNames:(names:string[])=>string[]`
 Analogous to `getUuidsFromFileNames()`
 
 Returns a `string[]` containing the UUIDs that correspond to the directory names provided.
@@ -72,7 +72,7 @@ Also works for arrays with one object
 const fileUuid=getUuidsFromDirectoryNames(["exampleName"]);
 ```
    
-### `getUuidsFromFileNames(names:string[]):string[]`
+### `getUuidsFromFileNames(names:string[])=>string[]`
 Analogous to `getUuidsFromDirectoryNames()`
 
 Returns a `string[]` containing the UUIDs that correspond to the directory names provided.
@@ -91,7 +91,7 @@ Also works for arrays with one object
 const fileUuid=getUuidsFromFileNames(["exampleName"]);
 ```
 
-### `getNamesFromUuids(uuids:string[]):string[]`
+### `getNamesFromUuids(uuids:string[])=>string[]`
 Returns a `string[]` containing the names that correspond to the file/directory UUIDs
 uuids: A `string[]` containing the input UUIDs
 
@@ -114,16 +114,16 @@ const fileName=getNamesFromUuids(exampleUuid);
 ### `getFileSystem():void`
 #### TBA
 
-### `getDirectoryContents(path:string[]):mbfs.Directory`
+### `getDirectoryContents(path:string[])=>mbfs.Directory`
 #### TBA
 
-### `getCurrentScope():string[]`
+### `getCurrentScope()=>string[]`
 #### TBA
 
-### `getCurrentDirTree():string[]`
+### `getCurrentDirTree()=>string[]`
 #### TBA
 
-### `createFile(path:string[],fileData:mbfs.File):string`
+### `createFile(path:string[],fileData:mbfs.File)=>string`
 Analogous to `createDirectory()`
 
 Creates a file at the specified path and returns the UUID as a string
@@ -162,10 +162,10 @@ return(<button onClick={()=>{
                 executable:false
             }
         }
-    }}>Create README</button>)
+    })}}>Create README</button>)
 ```
 
-### `createDirectory(path:string[], fileData:mbfs.Directory):string`
+### `createDirectory(path:string[], fileData:mbfs.Directory)=>string`
 Analogous to `createFile()`
 
 Creates a directory at the specified path and returns the UUID as a string
@@ -203,10 +203,10 @@ return(<button onClick={()=>{
                 executable:false
             }
         }
-    }}>Create README</button>)
+    })}}>Create README</button>)
 ```
 
-### `createFsObject(path:string[],fileData:mbfs.File|mbfs.Directory):string`
+### `createFsObject(path:string[],fileData:mbfs.File|mbfs.Directory)=>string`
 Analogous to `createFile()` and `createDirectory()`
 
 Creates a file or directory at the specified path and returns the UUID as a string
@@ -249,7 +249,7 @@ return(<button onClick={()=>{
                 executable:false
             }
         }
-    }}>Create README</button>)
+    })}}>Create README</button>)
 ```
 
 To Create Directory:
@@ -279,9 +279,10 @@ return(<button onClick={()=>{
             originalCreator:"exampleUser",
             typeof:{
                 system:false,
-                directory:true,
+                directory:true, // Notice "directory" being true. This is the difference between
+                                // this example and the previous one.
                 executable:false
             }
         }
-    }}>Create README</button>)
+    })}}>Create README</button>)
 ```
