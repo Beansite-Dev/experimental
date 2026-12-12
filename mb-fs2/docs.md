@@ -9,8 +9,7 @@ uuid: The UUIDv4 of the directory to enter
 #### Example:
 ```tsx
 const exampleUuid=uuidv4();
-return(
-<button onClick={()=>enterDirectoryFromScope(exampleUuid)}>Enter Directory</button>)
+return<button onClick={()=>enterDirectoryFromScope(exampleUuid)}>Enter Directory</button>
 ```
 
 ### `enterParentDirectory()=>void`
@@ -301,9 +300,7 @@ uuidOfFile: the UUIDv4 of the target file
 ```tsx
 targetFileUuid=uuidv4(); //Assume this UUID points to a real file
 
-return(
-<button onClick={deleteFilesystemObject(directoryTree,targetFileUUid)}>Delete TargetFile</button>
-)
+return<button onClick={deleteFilesystemObject(directoryTree,targetFileUUid)}>Delete TargetFile</button>
 ```
 
 #### Note:
