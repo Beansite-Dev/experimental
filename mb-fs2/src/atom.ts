@@ -53,7 +53,7 @@ export namespace mbfs {
   export type File=z.infer<typeof file>;
   export type Directory=obj&{data:Record<string,File|Directory>};
 }
-export const fsAtom=atom<mbfs.Directory>(mkDir("root",{
+const defaultFs=mkDir("root",{
   [uuidv4()]:mkDir("bin",{
     [uuidv4()]:applications.bpkg,
     [uuidv4()]:applications.test,
@@ -73,4 +73,56 @@ export const fsAtom=atom<mbfs.Directory>(mkDir("root",{
     "string or blob go here",
     meta("administrator",false,false)
   ),
-},meta("system",true,true,false,true)));
+},meta("system",true,true,false,true));
+const idbStore="fs";
+const idbKey="root";
+let dbP:Promise<IDBDatabase>|null=null;
+const openDb=():Promise<IDBDatabase>=>new Promise((res,rej)=>{
+  const r=indexedDB.open("mb-fs2",1);
+  r.onupgradeneeded=()=>{r.result.createObjectStore(idbStore);};
+  r.onsuccess=()=>res(r.result);
+  r.onerror=()=>rej(r.error);
+});
+const db=():Promise<IDBDatabase>|null=>{
+  if(typeof indexedDB==="undefined")return null;
+  return dbP??=openDb();
+};
+const idbRead=async():Promise<mbfs.Directory|undefined>=>{
+  const p=db();if(!p)return;
+  const d=await p;
+  return new Promise((res,rej)=>{
+    const r=d.transaction(idbStore).objectStore(idbStore).get(idbKey);
+    r.onsuccess=()=>res(r.result);
+    r.onerror=()=>rej(r.error);
+  });
+};
+let writing:Promise<void>=Promise.resolve();
+const idbWrite=(v:mbfs.Directory):void=>{
+  const p=db();if(!p)return;
+  writing=writing.then(async()=>{
+    const d=await p;
+    await new Promise<void>((res,rej)=>{
+      const tx=d.transaction(idbStore,"readwrite");
+      tx.objectStore(idbStore).put(v,idbKey);
+      tx.oncomplete=()=>res();
+      tx.onerror=()=>rej(tx.error);
+      tx.onabort=()=>rej(tx.error);
+    });
+  }).catch(()=>{});
+};
+const fsBase=atom<mbfs.Directory>(defaultFs);
+let touched=false;
+fsBase.onMount=set=>{
+  idbRead().then(v=>{
+    if(!v||touched)return;
+    try{set(dir.parse(v));}catch{}
+  }).catch(()=>{});
+};
+export const fsAtom=atom(
+  get=>get(fsBase),
+  (get,set,next:mbfs.Directory)=>{
+    touched=true;
+    set(fsBase,next);
+    idbWrite(next);
+  }
+);
