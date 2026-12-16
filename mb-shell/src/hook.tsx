@@ -84,6 +84,7 @@ export const useShell=(wm:mbsh.wm):[
   const textAreaEvents:ComponentPropsWithRef<'textarea'>={
     ref:textAreaRef,
     autoFocus:true,
+    readOnly:running,
     spellCheck:false,
     autoCapitalize:"off",
     autoCorrect:"off",
@@ -109,7 +110,7 @@ export const useShell=(wm:mbsh.wm):[
       //scripts get "Ctrl+s" instead of a bare "s" so they can tell chords apart
       const chord=`${e.ctrlKey?"Ctrl+":""}${e.altKey?"Alt+":""}`;
       setKeyboardInputBuffer(chord&&e.key.length===1?`${chord}${e.key}`:e.key);
-      if(running&&e.ctrlKey&&e.key.length===1&&e.code!=="KeyC"){
+      if(running){
         e.preventDefault();
         e.stopPropagation();
       }
@@ -142,13 +143,13 @@ export const useShell=(wm:mbsh.wm):[
         e.stopPropagation();
         if(!running)complete(e.currentTarget);
       }
-      if(e.key==="ArrowUp"){
+      if(!running&&e.key==="ArrowUp"){
         e.preventDefault();
         e.stopPropagation();
         if(positionInCommandHistory===-1)draft.current=e.currentTarget.value;
         setPositionInCommandHistory(x=>clamp(x+1,-1,commandHistory.length-1));
       }
-      if(e.key==="ArrowDown"){
+      if(!running&&e.key==="ArrowDown"){
         e.preventDefault();
         e.stopPropagation();
         setPositionInCommandHistory(x=>clamp(x-1,-1,commandHistory.length-1));
