@@ -53,7 +53,7 @@ export namespace mbfs {
   export type File=z.infer<typeof file>;
   export type Directory=obj&{data:Record<string,File|Directory>};
 }
-const defaultFs=mkDir("root",{
+export const defaultFs=mkDir("root",{
   [uuidv4()]:mkDir("bin",{
     [uuidv4()]:applications.bpkg,
     [uuidv4()]:applications.test,

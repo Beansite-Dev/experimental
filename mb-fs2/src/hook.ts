@@ -1,5 +1,5 @@
 import { useAtom } from 'jotai';
-import { dir, file, fsAtom, type mbfs } from './atom.js';
+import { defaultFs, dir, file, fsAtom, type mbfs } from './atom.js';
 import { useMemo, useRef, useState } from "react";
 import{ 
   DuplicateEntryError, 
