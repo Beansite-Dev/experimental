@@ -37,6 +37,10 @@ export const variableAtom=atom<mbsh.ShellVariable[]>([
   {
     name:"HOME",
     value:"/home/administrator/"
+  },
+  {
+    name:"maxStorage",
+    value:"500mb"
   }
 ]);
 export const keyboardInputBufferAtom=atom<string[]>([]);

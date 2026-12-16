@@ -80,6 +80,11 @@ export const App=({}):ReactElement=>{
     <WinWrapper {...{open,close,focus}}/>
     <Shell {...{mods:fsMod,dirTree:directoryTree,textAreaInputs,running}}/>
     <Browser {...{scope,fsMod,directoryTree}}/>
+    <h1>Utils</h1>
+    <button onClick={()=>{
+      fsMod.resetFilesystem();
+      setLogs([]);
+    }}>reset filesystem</button>
     <hr/>
     <button className={tab===0?"active":""} onClick={()=>setTab(0)}>Current Scope</button>
     <button className={tab===1?"active":""} onClick={()=>setTab(1)}>Full Filesystem</button><br/>

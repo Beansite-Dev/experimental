@@ -30,6 +30,7 @@ export type modTypes={
   deleteFilesystemObject:(path:string[],uuidOfFile:string)=>void;
   modifyFilesysteObjectAttributes:(path:string[],uuidOfFile:string,newAttributes:Partial<mbfs.File>|Partial<mbfs.Directory>)=>void;
   moveFilesystemObject:(fromPath:string[],uuidOfObject:string,toPath:string[],newAttributes?:Partial<mbfs.File>|Partial<mbfs.Directory>)=>void;
+  resetFilesystem:()=>void;
 };
 const isDir=(n:mbfs.File|mbfs.Directory):n is mbfs.Directory=>!!n.metadata.typeof.directory;
 const child=(d:mbfs.Directory,uuid:string):mbfs.Directory=>{
@@ -188,6 +189,10 @@ export const useFileSystem=():[
       if(hasEntry(dest,entry,uuidOfObject))throw new DuplicateEntryError(`"${dest.name}" already has a ${isDir(entry)?'directory':'file'} named "${label(entry)}"`);
       const removed=updateAt(root,fromPath,d=>withoutEntry(d,uuidOfObject));
       commit(updateAt(removed,toPath,d=>({...d,data:{...d.data,[uuidOfObject]:entry}})));
+    },
+    resetFilesystem:():void=>{
+      commit(structuredClone(defaultFs));
+      setTree([]);
     },
   };
   return[fs,scope,tree,mods];
