@@ -8,7 +8,7 @@ const statusColors={ok:"Green",warn:"Yellow",info:"Cyan",dim:"Gray",bad:"Red"};
 const aliases={i:"install",u:"update",r:"remove",h:"help",v:"version",l:"list",q:"list",query:"list"};
 const listOps=["--notinstalled","--installed","--all","help"];
 const{mods,cwd}=mbshBridge;
-const{parsePath}=mbshBridge.lib;
+const{parsePath,parseLog}=mbshBridge.lib;
 const{setLogs}=mbshBridge;
 const hasLive=typeof setLogs==="function";
 const paint=(clr,s)=>`\\${clr}${s}\\End`;
@@ -110,8 +110,11 @@ const barSegments=(label,got,total,state)=>{
     {m:` ${info}`,clr:state==="done"?statusColors.ok:statusColors.info},
   ].filter(x=>x.m);
 };
-const barParts=(...a)=>barSegments(...a).map(s=>({t:"l",...s}));
 const barText=(...a)=>barSegments(...a).map(s=>paint(s.clr,s.m)).join("");
+const barParts=(...a)=>{
+  const r=parseLog(barText(...a));
+  return Array.isArray(r)?r:[r];
+};
 const makeBar=(label)=>{
   if(!hasLive)return(got,total,state)=>{if(state!=="run")log(barText(label,got,total,state));};
   const first=barParts(label,0,0,"run");

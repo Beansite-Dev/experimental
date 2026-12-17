@@ -70,7 +70,7 @@ export const runJsScripts=async(
     mods,
     vars:Object.fromEntries(vars.map((v):[string,string]=>[v.name,v.value])),
     wm:safeWm,
-    lib:{parsePath},
+    lib:{parsePath,parseLog},
     args
   };
   const aborted=new Promise<never>((_,rej)=>{
