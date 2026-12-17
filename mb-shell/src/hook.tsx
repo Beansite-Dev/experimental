@@ -1,12 +1,12 @@
 import { useAtom } from "jotai/react";
-import { commandHistoryAtom, keyboardInputBufferAtom, keyboardInputBufferDerivedAtom, logAtom, mbsh, positionInCommandHistoryAtom, variableAtom } from "./store";
-import { Component, ComponentPropsWithoutRef, ComponentPropsWithRef, ComponentType, KeyboardEvent, ReactElement, ReactNode, RefObject, useEffect, useRef, useState } from "react";
+import { commandHistoryAtom, keyboardInputBufferDerivedAtom, logAtom, mbsh, positionInCommandHistoryAtom, variableAtom } from "./store";
+import { ComponentPropsWithRef, KeyboardEvent, useEffect, useRef, useState } from "react";
 import { mbfs, useFileSystem } from "mb-fs2";
 import { SetStateAction } from "jotai";
 import { runShellCommand } from "./runShellCommand";
-import { clamp, getMaxCharGrid, parsePath, parseShell } from "./lib";
+import { clamp, parsePath, parseShell } from "./lib";
 import { functionMap } from "./interpreterFunctionMap";
-import { LogsWrapper } from "./LogWrapper";
+// import { LogsWrapper } from "./LogWrapper";
 export const useShell=(wm:mbsh.wm):[
   logs.LogType[],//logs
   ((update: SetStateAction<logs.LogType[]>)=>void),//logs setter
@@ -107,7 +107,6 @@ export const useShell=(wm:mbsh.wm):[
       if(!e.relatedTarget&&running)requestAnimationFrame(()=>e.target.focus());
     },
     onKeyDown:(e:KeyboardEvent<HTMLTextAreaElement>)=>{
-      //scripts get "Ctrl+s" instead of a bare "s" so they can tell chords apart
       const chord=`${e.ctrlKey?"Ctrl+":""}${e.altKey?"Alt+":""}`;
       setKeyboardInputBuffer(chord&&e.key.length===1?`${chord}${e.key}`:e.key);
       if(running){
