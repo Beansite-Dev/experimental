@@ -106,7 +106,8 @@ const barSegments=(label,got,total,state)=>{
     {m:`${label} [`,clr:statusColors.dim},
     {m:barSymbols.fill.repeat(fill),clr:state==="fail"?statusColors.bad:statusColors.ok},
     {m:barSymbols.empty.repeat(barWidth-fill),clr:statusColors.dim},
-    {m:`${paint(statusColors.dim,"]")} ${info}`,clr:state==="done"?statusColors.ok:statusColors.info},
+    {m:"]",clr:statusColors.dim},
+    {m:` ${info}`,clr:state==="done"?statusColors.ok:statusColors.info},
   ].filter(x=>x.m);
 };
 const barParts=(...a)=>barSegments(...a).map(s=>({t:"l",...s}));
