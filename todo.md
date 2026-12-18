@@ -16,8 +16,6 @@
 - Alllow log wrapper to determine colors
 - add more parameters to get passed from shell to processes in vars array
   - add a general wm type and/or parameter scheme var so apps can know how to tap into the wm properly and if compatability exists (kinda like wayland and x)
-  - add max storage by finding out max jotai atom size or whatever is the limiting factor
-    - should indexdb storage atom for the filesystem (which can take up more disk space) but keep everything else in ram
 - to js compiler, allow js files to register their own library functions to an atom or something, allowing newer files to then use other file's library functions within themselves (under mbshBridge.libRegistry.*/setLibRegistryFunction(name:string,function:whatever) or something like that)
 - shell file scripts will not properly use redirect operators
 
