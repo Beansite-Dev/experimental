@@ -15,6 +15,7 @@ export const configs={
       meta("bpkg",false,false)
     )
   },meta("root",true,true)),
+  fileHandlers:mkDir("fileHandlers",{},meta("root",true,true)),
   wm:mkDir("wm",{
     [uuidv4()]:mkFile(
       "style",

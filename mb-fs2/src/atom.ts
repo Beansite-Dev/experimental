@@ -63,6 +63,7 @@ export const defaultFs=mkDir("root",{
   [uuidv4()]:mkDir(".config",{
     [uuidv4()]:configs.wm,
     [uuidv4()]:configs.bpkg,
+    [uuidv4()]:configs.fileHandlers,
   },meta("root",true,true)),
   [uuidv4()]:mkDir("home",{
     [uuidv4()]:mkDir("administrator",{},meta("administrator",false,true)),

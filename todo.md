@@ -13,7 +13,6 @@
 - none :)
 
 ## mb-shell
-- IMPORTANT !! allow files in bin to handle file types (store this in a json in /.config)
 - Alllow log wrapper to determine colors
 - add more parameters to get passed from shell to processes in vars array
   - add a general wm type and/or parameter scheme var so apps can know how to tap into the wm properly and if compatability exists (kinda like wayland and x)

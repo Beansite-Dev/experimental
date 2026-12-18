@@ -126,21 +126,72 @@ export const runShellCommand=(
         if(f.type==="js")return runJsScripts(String(f.data),scope,mods,logs,setLogs,dirTree,vars,setVars,keyboardInputBuffer,signal,wm,args);
         return undefined;
       };
+      const handlerDir=[".config","fileHandlers"];
+      const getHandlerScheme=(ext:string):string|undefined=>{
+        try{
+          const uuids=mods.getUuidsFromDirectoryNames(handlerDir);
+          const dir=mods.getDirectoryContents(uuids);
+          const found=Object.values(dir.data).find(x=>{
+            if(x.metadata.typeof.directory)return false;
+            const f=x as mbfs.File;
+            const label=`${f.name}${f.type?`.${f.type}`:""}`;
+            return label===`${ext}.handler`
+              ||(f.name===ext&&f.type==="handler")
+              ||(f.name===`${ext}.handler`);
+          });
+          if(!found)return undefined;
+          return String((found as mbfs.File).data).trim()||undefined;
+        }catch{return undefined;}
+      };
+      const filenameToken=(s:string):string=>s.includes(" ")?`"${s}"`:s;
+      const runHandler=(scheme:string,invoked:string):void=>{
+        const cmd=scheme.replace(/\$\{filename\}|\$filename/g,filenameToken(invoked));
+        interpreter(cmd,false).then(()=>resolve(true)).catch(reject);
+      };
       const binFile=lookup(["bin"],args[0]);
-      if(binFile?.metadata.typeof.executable){
-        console.log(`found pointer for command ${binFile.name} in "/bin"`);
-        const p=run(binFile);
-        return p?p.then(()=>resolve(true),reject):resolve(true);
+      if(binFile){
+        if(binFile.metadata.typeof.executable){
+          console.log(`found pointer for command ${binFile.name} in "/bin"`);
+          const p=run(binFile);
+          return p?p.then(()=>resolve(true),reject):resolve(true);
+        }
+        const scheme=getHandlerScheme(binFile.type);
+        if(scheme){
+          console.log(`found handler for ${binFile.name} in "/.config/fileHandlers"`);
+          runHandler(scheme,args[0]);
+          return;
+        }
       }
       let parsedPath:string[];
       try{parsedPath=parsePath(args[0],cwdNames);}
-      catch{return reject(notFound(args[0]));}
+      catch{
+        const ext=args[0].split(".").pop()||"";
+        const scheme=getHandlerScheme(ext);
+        if(scheme){runHandler(scheme,args[0]);return;}
+        return reject(notFound(args[0]));
+      }
       const pathOfInput=parsedPath.slice(0,-1);
       const target=lookup(pathOfInput,parsedPath.slice(-1)[0]);
-      if(!target?.metadata.typeof.executable)return reject(notFound(args[0]));
-      console.log(`found pointer for command ${target.name} in ${pathOfInput.join("/")}`);
-      const p=run(target);
-      return p?p.then(()=>resolve(true),reject):resolve(true);
+      if(target&&!target.metadata.typeof.directory){
+        const f=target as mbfs.File;
+        if(f.metadata.typeof.executable){
+          console.log(`found pointer for command ${f.name} in ${pathOfInput.join("/")}`);
+          const p=run(f);
+          return p?p.then(()=>resolve(true),reject):resolve(true);
+        }
+        const scheme=getHandlerScheme(f.type);
+        if(scheme){
+          console.log(`found handler for ${f.name} in "/.config/fileHandlers"`);
+          runHandler(scheme,args[0]);
+          return;
+        }
+      }
+      //fallback: handler by extension even if the file is missing
+      const lastSeg=parsedPath.slice(-1)[0]||args[0];
+      const ext=lastSeg.split(".").pop()||"";
+      const scheme=getHandlerScheme(ext);
+      if(scheme){runHandler(scheme,args[0]);return;}
+      return reject(notFound(args[0]));
     }
     fn(
       command.subcommand,
