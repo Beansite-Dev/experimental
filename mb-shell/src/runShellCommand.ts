@@ -126,7 +126,7 @@ export const runShellCommand=(
         if(f.type==="js")return runJsScripts(String(f.data),scope,mods,logs,setLogs,dirTree,vars,setVars,keyboardInputBuffer,signal,wm,args);
         return undefined;
       };
-      const handlerDir=[".config","fileHandlers"];
+      const handlerDir=[".config","systemb","fileHandlers"];
       const getHandlerScheme=(ext:string):string|undefined=>{
         try{
           const uuids=mods.getUuidsFromDirectoryNames(handlerDir);
@@ -157,7 +157,7 @@ export const runShellCommand=(
         }
         const scheme=getHandlerScheme(binFile.type);
         if(scheme){
-          console.log(`found handler for ${binFile.name} in "/.config/fileHandlers"`);
+          console.log(`found handler for ${binFile.name} in "/.config/systemb/fileHandlers"`);
           runHandler(scheme,args[0]);
           return;
         }
@@ -181,7 +181,7 @@ export const runShellCommand=(
         }
         const scheme=getHandlerScheme(f.type);
         if(scheme){
-          console.log(`found handler for ${f.name} in "/.config/fileHandlers"`);
+          console.log(`found handler for ${f.name} in "/.config/systemb/fileHandlers"`);
           runHandler(scheme,args[0]);
           return;
         }
