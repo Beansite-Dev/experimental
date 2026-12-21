@@ -13,9 +13,19 @@
 - none :)
 
 ## mb-shell
-- add more parameters to get passed from shell to processes in vars array
-  - add a general wm type and/or parameter scheme var so apps can know how to tap into the wm properly and if compatability exists (kinda like wayland and x)
-- to js compiler, allow js files to register their own library functions to an atom or something, allowing newer files to then use other file's library functions within themselves (under mbshBridge.libRegistry.*/setLibRegistryFunction(name:string,function:whatever) or something like that)
+- add shell vars for utils
+  - $? for exit status
+  - $$ for pid
+  - $PWD for past working dir
+  - $USER (and have neofetch refrence this)
+  - $HOSTNAME (same as above, allow to be renamed)
+  - $SHELL
+  - $SECONDS for runtime secs
+- add env commands to list vars
+- move shell interpretter to bin and have is use dot files for config (instead of hardcoded in ts) and use file pointers to handle default *.sh runtime
+- assign pids to applications upon execution (this can just be another key in the running scripts array object)
+  - have pid passed down to js scriptsE
+- to js compiler, allow js files to register their own library functions to an atom or something, allowing newer files to then use other file's library functions within themselves (under mbshBridge.libRegistry.*/setLibRegistryFunction(name:string,filePointer:path[]) or something like that)
   - this can be done by defined js functions as strings that are appended to the top of the js runtime or defined to window so that the script can see and use them on runtime.
 - add an init system that reads from links in a folder and runs scripts and can be bridged using functions passed to js runtime scripts
 - shell file scripts will not properly use redirect operators
