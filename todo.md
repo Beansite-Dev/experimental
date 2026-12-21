@@ -13,10 +13,11 @@
 - none :)
 
 ## mb-shell
-- Alllow log wrapper to determine colors
 - add more parameters to get passed from shell to processes in vars array
   - add a general wm type and/or parameter scheme var so apps can know how to tap into the wm properly and if compatability exists (kinda like wayland and x)
 - to js compiler, allow js files to register their own library functions to an atom or something, allowing newer files to then use other file's library functions within themselves (under mbshBridge.libRegistry.*/setLibRegistryFunction(name:string,function:whatever) or something like that)
+  - this can be done by defined js functions as strings that are appended to the top of the js runtime or defined to window so that the script can see and use them on runtime.
+- add an init system that reads from links in a folder and runs scripts and can be bridged using functions passed to js runtime scripts
 - shell file scripts will not properly use redirect operators
 
 ## bpkg 

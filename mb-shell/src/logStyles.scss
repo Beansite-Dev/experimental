@@ -13,14 +13,14 @@ $ColorMap:("Black": #0C0C0C,"BrightBlack": #252525,
 "Transparent":transparent);
 @each $ColorMapName,$ColorMapValue in $ColorMap{
   .clr#{$ColorMapName}{
-    color:$ColorMapValue;
+    color:var(--clr-#{$ColorMapName},#{$ColorMapValue});
     &::selection{
-      background: $ColorMapValue;
+      background: var(--clr-#{$ColorMapName},#{$ColorMapValue});
       color: #fff;
     }
   }
   .bg#{$ColorMapName}{
-    background-color:$ColorMapValue;
+    background-color:var(--bg-#{$ColorMapName},#{$ColorMapValue});
   }
 }
 .logMessage{

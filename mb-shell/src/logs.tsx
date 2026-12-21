@@ -9,7 +9,7 @@
 }
 */
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
-import { ReactElement, ReactNode } from 'react';
+import { ReactElement, ReactNode, createContext, useContext } from 'react';
 import { InvalidLogObjectError } from './exceptions';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 //@ts-ignore
@@ -57,6 +57,16 @@ const colorMap:Record<logs.ColorName,true>={
   Transparent:true,
 };
 const colors=Object.keys(colorMap) as logs.ColorName[];
+export const DEFAULT_COLORS:Record<logs.ColorName,string>={
+  Black:"#0C0C0C",BrightBlack:"#252525",Gray:"#767676",DarkGray:"#454545",BrightGray:"#999",
+  White:"#CCCCCC",BrightWhite:"#F2F2F2",Blue:"#0037DA",DarkBlue:"#012456",BrightBlue:"#3B78FF",
+  Green:"#13A10E",DarkGreen:"#0b5308",BrightGreen:"#16C60C",Cyan:"#3A96DD",DarkCyan:"#235981",BrightCyan:"#61D6D6",
+  Red:"#FF0015",DarkRed:"#860a14",BrightRed:"#E74856",Orange:"#ff7b00",DarkOrange:"#86370a",BrightOrange:"#e77548",
+  Magenta:"#881798",DarkMagenta:"#530D5C",BrightMagenta:"#B4009E",Yellow:"#FFCC00",DarkYellow:"#C19C00",BrightYellow:"#F9F1A5",
+  Transparent:"transparent",
+};
+export interface LogColorDefaults{clr:logs.Color;bg:logs.Color;}
+export const LogColorContext=createContext<LogColorDefaults>({clr:"White",bg:"Transparent"});
 type Style={clr?:logs.Color,bg?:logs.Color,bold?:boolean,italic?:boolean,underline?:boolean};
 const tags:{name:string,style:Style}[]=[
   ...colors.map(c=>({name:c,style:{clr:c}})),
@@ -104,8 +114,11 @@ const hexStyle=(c?:logs.Color,bg?:boolean):Record<string,string>=>isHex(c)?(bg?{
 export const Log=({logObject}:{
   logObject:logs.LogType;
 }):ReactElement=>{
+  const colorDefaults=useContext(LogColorContext);
+  const clr=(logObject as {clr?:logs.Color}).clr??colorDefaults.clr;
+  const bg=(logObject as {bg?:logs.Color}).bg??colorDefaults.bg;
   //@ts-ignore
-  const style={...hexStyle(logObject.clr),...hexStyle(logObject.bg,true)};
+  const style={...hexStyle(clr),...hexStyle(bg,true)};
   switch(logObject.t){
     case "c":return logObject.c;
     case "l":return<span 
@@ -115,8 +128,8 @@ export const Log=({logObject}:{
         ${logObject.bold?"bold":""}
         ${logObject.italic?"italic":""}
         ${logObject.underline?"underline":""}
-        ${isHex(logObject.bg)?"":`bg${logObject.bg||"Transparent"}`}
-        ${isHex(logObject.clr)?"":`clr${logObject.clr||"White"}`}
+        ${isHex(bg)?"":`bg${bg||"Transparent"}`}
+        ${isHex(clr)?"":`clr${clr||"White"}`}
       `.replaceAll("\n"," ")}>{logObject.m}</span>;
     case "nl":return<br/>;
     case "i":return<FontAwesomeIcon 
@@ -125,8 +138,8 @@ export const Log=({logObject}:{
       className={`
         logMessage 
         icon 
-        ${isHex(logObject.bg)?"":`bg${logObject.bg||"Transparent"}`}
-        ${isHex(logObject.clr)?"":`clr${logObject.clr||"White"}`}
+        ${isHex(bg)?"":`bg${bg||"Transparent"}`}
+        ${isHex(clr)?"":`clr${clr||"White"}`}
       `.replaceAll("\n"," ")}/>;
     default:throw new InvalidLogObjectError("Invalid log object type");
   };

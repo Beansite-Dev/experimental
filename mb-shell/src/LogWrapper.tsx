@@ -1,10 +1,12 @@
-import { ReactNode, ReactElement, useCallback, useEffect, useRef } from "react";
+import { ReactNode, ReactElement, useCallback, useEffect, useRef, useMemo } from "react";
 import { useAtom } from "jotai/react";
 import { Log } from "./logs";
 import { getMaxCharGrid } from "./lib";
 import { logAtom, variableAtom } from "./store";
-export const LogsWrapper=({children}:{
+import { LogColorContext, type LogColorDefaults } from "./logs";
+export const LogsWrapper=({children,colors}:{
   children?:ReactNode,
+  colors?:Partial<Record<string,string> & {clr?:logs.Color;bg?:logs.Color}>,
 }):ReactElement=>{
   const[logs]=useAtom(logAtom);
   const[,setVars]=useAtom(variableAtom);
@@ -40,8 +42,27 @@ export const LogsWrapper=({children}:{
     }),50);
     return()=>clearTimeout(timer);
   },[logs]);
-  return<div ref={logContainer} className="shell">
-    {logs.map((x,i)=><Log logObject={x} key={i}/>)}
-    {children}
-  </div>;
+  const colorDefaults:LogColorDefaults=useMemo(()=>({
+    clr:(colors?.clr as logs.Color)?? "White",
+    bg:(colors?.bg as logs.Color)?? "Transparent",
+  }),[colors]);
+  const cssVars=useMemo<React.CSSProperties>(()=>{
+    const out:Record<string,string>={};
+    if(!colors)return out;
+    for(const key of Object.keys(colors)){
+      if(key==="clr"||key==="bg")continue;
+      const val=colors[key];
+      if(typeof val==="string"){
+        out[`--clr-${key}`]=val;
+        out[`--bg-${key}`]=val;
+      }
+    }
+    return out as React.CSSProperties;
+  },[colors]);
+  return<LogColorContext.Provider value={colorDefaults}>
+    <div ref={logContainer} className="shell" style={cssVars}>
+      {logs.map((x,i)=><Log logObject={x} key={i}/>)}
+      {children}
+    </div>
+  </LogColorContext.Provider>;
 };
