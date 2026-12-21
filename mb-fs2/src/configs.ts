@@ -16,6 +16,10 @@ export const configs={
     )
   },meta("root",true,true)),
   fileHandlers:mkDir("fileHandlers",{},meta("root",true,true)),
+  systemb:mkDir("systemb",{
+    [uuidv4()]:mkDir("init",{},meta("root",true,true)),
+    [uuidv4()]:mkDir("lib",{},meta("root",true,true)),
+  },meta("root",true,true)),
   wm:mkDir("wm",{
     [uuidv4()]:mkFile(
       "style",
