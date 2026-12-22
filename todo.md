@@ -21,7 +21,6 @@
   - $HOSTNAME (same as above, allow to be renamed)
   - $SHELL
   - $SECONDS for runtime secs
-- add env commands to list vars
 - move shell interpretter to bin and have is use dot files for config (instead of hardcoded in ts) and use file pointers to handle default *.sh runtime
 - assign pids to applications upon execution (this can just be another key in the running scripts array object)
   - have pid passed down to js scriptsE

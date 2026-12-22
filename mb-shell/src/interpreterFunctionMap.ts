@@ -364,6 +364,14 @@ export const functionMapBase:{[key:string]:shellFunction|void;}={
     setLogs(x=>[...x,{t:"l",m:String(found.entry.data).split("\n").reverse().join("\n")}]);
     promise[0](true);
   },
+  env:(command,scope,mods,setLogs,promise,dirTree,sudo,vars,setVars,keyboardInputBuffer,signal,stdin,wm,filePath):void=>{
+    const varArr:logs.LogType[]=vars.flatMap(x=>[
+      {t:"l",m:`${x.name}=${x.value}`,},
+      {t:"nl"},
+    ]);
+    setLogs(x=>[...x,...varArr]);
+    promise[0](true);
+  },
   chmod:(command,scope,mods,setLogs,promise,dirTree,sudo,vars,setVars,keyboardInputBuffer,signal,stdin,wm,newval,file)=>{
     const found=findEntry(mods,parsePath(file,mods.getNamesFromUuids(dirTree)));
     if(!found)return promise[1]({name:"FileNotFoundError",message:`${file}: No such file or directory`});

@@ -21,21 +21,21 @@
     "sass": "^1.109.0"
   },
   "devDependencies": {
-    "@babel/core": "^8.1.5",
+    "@babel/core": "^8.1.9",
     "@rolldown/plugin-babel": "^0.2.4",
     "@types/babel__core": "^7.20.5",
     "@types/node": "^26.6.12",
     "@types/prismjs": "^1.26.6",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/react-syntax-highlighter": "^15.5.13",
     "@vitejs/plugin-react": "^6.3.1",
     "autoprefixer": "^10.7.1",
     "babel-plugin-react-compiler": "^1.0.0",
-    "oxlint": "^1.97.0",
-    "postcss": "^8.5.34",
+    "oxlint": "^1.98.0",
+    "postcss": "^8.5.35",
     "typescript": "~7.0.2",
-    "vite": "^8.4.2"
+    "vite": "^8.4.5"
   },
-  "packageManager": "pnpm@12.29.0+sha512.deae9ae2928a517c74b622f46829a861265c024d8a26f0900d551a894f026951b8c3a8bfa09cccda152d354adae29fdea33667f67ad6b19c079450a5239a2871"
+  "packageManager": "pnpm@12.30.1+sha512.d097715d3b7b03933428fe0674dbcebd8feba73d08a05d9e0280138846b4aefecf56d8bf809fca0cd7e7362f28e16cb5fdd5fcd9effd5b44269da9895d4ac7a9"
 }
