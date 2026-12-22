@@ -1,5 +1,6 @@
 import type { mbfs } from "./atom.js";
-import bpkg from "./bpkg.js.txt"
+declare const __BPKG_SOURCE__: string;
+const bpkg = __BPKG_SOURCE__;
 export const applications={
   dialogTest:{
     name:"dialogTest",
