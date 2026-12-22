@@ -2,7 +2,9 @@ const defaultSource="https://raw.githubusercontent.com/Beansite-Dev/bpkg/main/re
 const verNum=[4,9,48];
 const cfgDir=[".config","bpkg"];
 const barWidth=20;
-const barSymbols={fill:"#",empty:"-"};//█░ or #-
+const barSymbols={fill:"█",empty:"░"};//█░ or #-
+const barWrapperSymbols={start:"║",end:"║"};// [] or ||
+const circleIcon=["◢","◣","◤","◥"];
 const throttleMs=50;
 const statusColors={ok:"Green",warn:"Yellow",info:"Cyan",dim:"Gray",bad:"Red"};
 const aliases={i:"install",u:"update",r:"remove",h:"help",v:"version",l:"list",q:"list",query:"list"};
@@ -103,10 +105,10 @@ const barSegments=(label,got,total,state)=>{
   const pct=total||state==="done"?`${Math.round(ratio*100)}% `:"";
   const info=state==="fail"?"failed":`${pct}${formatBytes(got)}`;
   return[
-    {m:`${label} [`,clr:statusColors.dim},
+    {m:`${label} ${barWrapperSymbols.start}`,clr:statusColors.dim},
     {m:barSymbols.fill.repeat(fill),clr:state==="fail"?statusColors.bad:statusColors.ok},
     {m:barSymbols.empty.repeat(barWidth-fill),clr:statusColors.dim},
-    {m:"]",clr:statusColors.dim},
+    {m:barWrapperSymbols.end,clr:statusColors.dim},
     {m:` ${info}`,clr:state==="done"?statusColors.ok:statusColors.info},
   ].filter(x=>x.m);
 };
@@ -141,6 +143,45 @@ const makeBar=(label)=>{
     setLogs(p=>{
       const i=p.indexOf(prev[0]);
       return i<0?p:[...p.slice(0,i),...next,...p.slice(i+prev.length)];
+    });
+  };
+};
+const makeCircle=(label)=>{
+  let parts=null;
+  let idx=0;
+  let last=0;
+  let started=false;
+  if(!hasLive){
+    return(state)=>{
+      if(!started){started=true;log(`${paint(statusColors.info,circleIcon[0])} ${label}`);}
+      if(state==="fail")log(`${paint(statusColors.bad,"✗")} ${label}`);
+    };
+  }
+  parts=parseLog(`${paint(statusColors.info,circleIcon[0])} ${label}`);
+  if(!Array.isArray(parts))parts=[parts];
+  setLogs(p=>[...p,...parts,{t:"nl"}]);
+  return(state)=>{
+    const now=Date.now();
+    const prev=parts;
+    if(state!=="run"){
+      setLogs(p=>{
+        const i=p.indexOf(prev[0]);
+        if(i<0)return p;
+        const nl=p[i+prev.length]?.t==="nl"?1:0;
+        return[...p.slice(0,i),...p.slice(i+prev.length+nl)];
+      });
+      if(state==="fail")log(`${paint(statusColors.bad,"✗")} ${label}`);
+      return;
+    }
+    if(now-last<throttleMs)return;
+    last=now;
+    idx=(idx+1)%circleIcon.length;
+    const next=parseLog(`${paint(statusColors.info,circleIcon[idx])} ${label}`);
+    const nextArr=Array.isArray(next)?next:[next];
+    parts=nextArr;
+    setLogs(p=>{
+      const i=p.indexOf(prev[0]);
+      return i<0?p:[...p.slice(0,i),...nextArr,...p.slice(i+prev.length)];
     });
   };
 };
@@ -183,8 +224,10 @@ const loadPkgs=async()=>{
     warn("no sources found in /.config/bpkg/sources.json, using default");
     sources.push(defaultSource);
   }
-  log(paint(statusColors.info,"fetching package lists..."));
+  const updateCircle=makeCircle("fetching package lists...");
+  updateCircle("run");
   for(const source of sources){
+    updateCircle("run");
     log(`source ${paint(statusColors.info,source)}`);
     try{
       const data=await getJson(source);
@@ -202,6 +245,7 @@ const loadPkgs=async()=>{
       err(`could not load source ${source}: ${msg(e)}`);
     }
   }
+  updateCircle("done");
   return out;
 };
 const download=({pkg,target})=>Promise.all(pkg.bundledFiles.map(async f=>({f,data:await getText(new URL(f.src,target).href)})));
