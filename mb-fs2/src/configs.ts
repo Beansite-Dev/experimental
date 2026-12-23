@@ -1,5 +1,6 @@
 import { v4 as uuidv4 } from 'uuid';
 import { meta, mkDir, mkFile } from "./lib.js";
+import { encrypt } from "./crypto.js";
 export const configs={
   bpkg:mkDir("bpkg",{
     [uuidv4()]:mkFile(
@@ -19,6 +20,14 @@ export const configs={
     [uuidv4()]:mkDir("init",{},meta("root",true,true)),
     [uuidv4()]:mkDir("lib",{},meta("root",true,true)),
     [uuidv4()]:mkDir("fileHandlers",{},meta("root",true,true)),
+  },meta("root",true,true)),
+  sudo:mkDir("sudo",{
+    [uuidv4()]:mkFile(
+      "passwd",
+      "db",
+      encrypt(JSON.stringify([{username:"root",password:"root"}])),
+      meta("root",true,false)
+    ),
   },meta("root",true,true)),
   wm:mkDir("wm",{
     [uuidv4()]:mkFile(

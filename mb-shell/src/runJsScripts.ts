@@ -5,6 +5,7 @@ import { parseLog } from "./logs";
 import { mbsh } from "./store";
 import { SetStateAction } from "jotai";
 import { parsePath } from "./lib";
+import { requestSudo } from "./sudo";
 const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor as new(...args:string[])=>(...args:unknown[])=>Promise<unknown>;
 const compile=(script:string)=>transform(script,{
   transforms:["typescript","jsx"],
@@ -40,6 +41,7 @@ export const runJsScripts=async(
   keyboardInputBuffer:{getValue:()=>string[]},
   signal:AbortSignal,
   wm:mbsh.wm,
+  sudo:boolean,
   args:string[],
 ):Promise<boolean>=>{
   const log=(msg:string)=>{
@@ -71,7 +73,9 @@ export const runJsScripts=async(
     vars:Object.fromEntries(vars.map((v):[string,string]=>[v.name,v.value])),
     wm:safeWm,
     lib:{parsePath,parseLog},
-    args
+    sudo,
+    args,
+    requestSudo:async (username?:string)=>requestSudo({username,mods,setLogs: (u:any)=>setLogs(u),keyboardInputBuffer,signal}),
   };
   const aborted=new Promise<never>((_,rej)=>{
     if(signal.aborted)return rej(signal.reason);

@@ -3,6 +3,7 @@ import { clamp, getMinLength, lslFormatDateTime, parsePath } from "./lib";
 import { SetStateAction } from "jotai/vanilla";
 import { parseLog } from "./logs";
 import { InvalidArgumentsError, OperationRequiresRecursiveFlagError, OperationRequiresRootError } from "./exceptions";
+import { isSudoAuthenticated } from "./sudo";
 import { mbsh } from "./store";
 const splitName=(n:string):[string,string]=>{
   const i=n.lastIndexOf(".");
@@ -218,7 +219,7 @@ export const functionMapBase:{[key:string]:shellFunction|void;}={
     });
     const[uuid,original]=found;
     const isDir=original.metadata.typeof.directory;
-    if((!original.metadata.access.write.users||original.metadata.typeof.system)&&!sudo)
+    if((!original.metadata.access.write.users||original.metadata.typeof.system)&&!sudo&&!isSudoAuthenticated())
       throw new OperationRequiresRootError(`Operation requires root`);
     const destDirUuids=(():string[]|undefined=>{try{return mods.getUuidsFromDirectoryNames(parsedPathOfDest)}catch{return undefined}})();
     const toUuids=destDirUuids??mods.getUuidsFromDirectoryNames(parsedPathOfDest.slice(0,-1));
@@ -457,7 +458,7 @@ export const functionMapBase:{[key:string]:shellFunction|void;}={
       ?promise[0](true)
       :promise[1]({name:"NotFoundError",message:`cannot remove '${filePath}': No such file or directory`});
     const{parentUuids,uuid,entry}=found;
-    if((!entry.metadata.access.write.users||entry.metadata.typeof.system)&&!sudo)
+    if((!entry.metadata.access.write.users||entry.metadata.typeof.system)&&!sudo&&!isSudoAuthenticated())
       throw new OperationRequiresRootError(`Operation requires root`);
     if(entry.metadata.typeof.directory&&!flags.includes("r")&&!flags.includes("R"))
       throw new OperationRequiresRecursiveFlagError(`Operation requires a recursive flags`);
@@ -480,7 +481,7 @@ export const functionMapBase:{[key:string]:shellFunction|void;}={
       const{parentUuids,uuid,entry}=found;
       if(!entry.metadata.typeof.directory)throw fail("NotADirectoryError",`failed to remove '${label}': Not a directory`);
       if(Object.keys((entry as mbfs.Directory).data).length)throw fail("DirectoryNotEmptyError",`failed to remove '${label}': Directory not empty`);
-      if((!entry.metadata.access.write.users||entry.metadata.typeof.system)&&!sudo)
+      if((!entry.metadata.access.write.users||entry.metadata.typeof.system)&&!sudo&&!isSudoAuthenticated())
         throw new OperationRequiresRootError(`Operation requires root`);
       mods.deleteFilesystemObject(parentUuids,uuid);
     };

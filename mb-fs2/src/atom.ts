@@ -64,6 +64,7 @@ export const defaultFs=mkDir("root",{
     [uuidv4()]:configs.wm,
     [uuidv4()]:configs.bpkg,
     [uuidv4()]:configs.systemb,
+    [uuidv4()]:configs.sudo,
   },meta("root",true,true)),
   [uuidv4()]:mkDir("home",{
     [uuidv4()]:mkDir("administrator",{},meta("administrator",false,true)),
