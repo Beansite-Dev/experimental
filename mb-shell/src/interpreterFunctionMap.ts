@@ -46,9 +46,9 @@ export const functionMapBase:{[key:string]:shellFunction|void;}={
     let f:string[]=parsePath(inputPath,mods.getNamesFromUuids(dirTree));
     console.log(f)
     mods.enterDirectoryFromPath(mods.getUuidsFromDirectoryNames(f));
-    setLogs(x=>[...x.slice(0,-2),
-      {t:"l",m:`/${f.join("/")} > ${command}`},{t:"nl"},
-    ]);
+    // setLogs(x=>[...x.slice(0,-2),
+    //   {t:"l",m:`/${f.join("/")} > ${command}`},{t:"nl"},
+    // ]);
     promise[0](true);
   },
   wait:(command,scope,mods,setLogs,promise,dirTree,sudo,vars,setVars,keyboardInputBuffer,signal,stdin,wm,time)=>{
