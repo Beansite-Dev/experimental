@@ -31,6 +31,7 @@ export type modTypes={
   modifyFilesysteObjectAttributes:(path:string[],uuidOfFile:string,newAttributes:Partial<mbfs.File>|Partial<mbfs.Directory>)=>void;
   moveFilesystemObject:(fromPath:string[],uuidOfObject:string,toPath:string[],newAttributes?:Partial<mbfs.File>|Partial<mbfs.Directory>)=>void;
   resetFilesystem:()=>void;
+  replaceDirectory:(path:string[],dirData:mbfs.Directory)=>void;
 };
 const isDir=(n:mbfs.File|mbfs.Directory):n is mbfs.Directory=>!!n.metadata.typeof.directory;
 const child=(d:mbfs.Directory,uuid:string):mbfs.Directory=>{
@@ -193,6 +194,9 @@ export const useFileSystem=():[
     resetFilesystem:():void=>{
       commit(structuredClone(defaultFs));
       setTree([]);
+    },
+    replaceDirectory:(path:string[],dirData:mbfs.Directory):void=>{
+      commit(updateAt(fsRef.current,path,d=>dir.parse({...dirData,name:d.name,metadata:d.metadata})));
     },
   };
   return[fs,scope,tree,mods];
