@@ -4,3 +4,4 @@ export * from "./Components/Taskbar";
 export * from "./store";
 export * from "./types";
 export * from "./hook";
+export * from "./icons";

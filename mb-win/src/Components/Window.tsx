@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import { useRef, type ReactElement, type ReactNode } from "react";
 import { Rnd } from "react-rnd";
 import type { mbwin } from "../types";
+import { iconStyle } from "../icons";
 type WindowProps={
   rect:mbwin.WindowRect,
   meta:mbwin.WindowMeta,
@@ -51,6 +52,7 @@ export const Window=({
     onDragStop={(_e,d)=>onRectChange({x:d.x,y:d.y})}
     onResizeStop={(_e,_dir,el,_delta,pos)=>onRectChange({x:pos.x,y:pos.y,w:el.offsetWidth,h:el.offsetHeight})}>
       <motion.div className="mb-titlebar">
+        {meta.icon?<motion.span className="Icon" style={{width:16,height:16,...iconStyle(meta.icon)}}/>:null}
         <motion.span className="Title">{meta.title}</motion.span>
         {classDef.buttons.minimize?<motion.button onClick={()=>{
           setMeta({

@@ -31,7 +31,7 @@
 
 ## mb-win
 - add easy themeing system via properties
-- add an enum package with the same icons from beansite 8.1
+- add icons
 - pwa's?
   - allow creating an "app" that is an embed of a website
     - to extend this, instead of just making it embed the page I want it to fetch using libcurl.js and rebuild the app to run within our own sandbox, similar to serverless proxies -t

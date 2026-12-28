@@ -185,6 +185,9 @@ importers:
 
   .:
     dependencies:
+      enum:
+        specifier: link:../enum
+        version: link:../enum
       mb-fs2:
         specifier: link:../mb-fs2
         version: link:../mb-fs2
@@ -194,7 +197,7 @@ importers:
         version: 2.0.9
       '@tsdown/css':
         specifier: ^0.23.12
-        version: 0.23.12(sass@1.109.0)(tsdown@0.23.12)
+        version: 0.23.12(sass@1.109.0)(tsdown@0.23.13)
       '@types/react':
         specifier: ^19.3.4
         version: 19.3.4
@@ -224,7 +227,7 @@ importers:
         version: 1.109.0
       tsdown:
         specifier: latest
-        version: 0.23.12(@tsdown/css@0.23.12)(typescript@5.9.3)
+        version: 0.23.13(@tsdown/css@0.23.12)(typescript@5.9.3)
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -805,14 +808,14 @@ packages:
   tinyps@0.5.2:
     resolution: {integrity: sha512-sYhvdbpuo2rGE7u/jPUMiZz4H2LCaOodUtRD9ot4DLNFQbr884g9zozoJnxLI+1r4hXqWkmdHUl8Yig2Rllxxw==}
 
-  tsdown@0.23.12:
-    resolution: {integrity: sha512-WTzOcIIaQJtrJEgclNUz9pIzBrUZOtb5qjX+0cK+WibMETdwd5GybihvTJkWpqRwtRYB1E6vBs8jCCowKCMCIQ==}
+  tsdown@0.23.13:
+    resolution: {integrity: sha512-7xwZtXbEtvHYRJw72asmg1y3Z4Yv+4g6j6ASt4lfudkyHYOBAXno7AgXxVZZtDV1VP2AesKEKpBsi3UE3rUgrg==}
     engines: {node: ^22.18.0 || ^24.11.0 || >=26.0.0}
     hasBin: true
     peerDependencies:
       '@arethetypeswrong/core': ^0.18.1
-      '@tsdown/css': 0.23.12
-      '@tsdown/exe': 0.23.12
+      '@tsdown/css': 0.23.13
+      '@tsdown/exe': 0.23.13
       '@vitejs/devtools': '*'
       publint: ^0.3.8
       tsx: '*'
@@ -985,12 +988,12 @@ snapshots:
 
   '@tsconfig/strictest@2.0.9': {}
 
-  '@tsdown/css@0.23.12(sass@1.109.0)(tsdown@0.23.12)':
+  '@tsdown/css@0.23.12(sass@1.109.0)(tsdown@0.23.13)':
     dependencies:
       lightningcss: 1.33.0
       postcss-load-config: 6.0.1
       rolldown: 1.6.0
-      tsdown: 0.23.12(@tsdown/css@0.23.12)(typescript@5.9.3)
+      tsdown: 0.23.13(@tsdown/css@0.23.12)(typescript@5.9.3)
     optionalDependencies:
       sass: 1.109.0
     transitivePeerDependencies:
@@ -1250,7 +1253,7 @@ snapshots:
 
   tinyps@0.5.2: {}
 
-  tsdown@0.23.12(@tsdown/css@0.23.12)(typescript@5.9.3):
+  tsdown@0.23.13(@tsdown/css@0.23.12)(typescript@5.9.3):
     dependencies:
       cac: 7.1.1
       defu: 6.1.7
@@ -1267,7 +1270,7 @@ snapshots:
       unconfig-core: 7.5.0
       verkit: 0.5.0
     optionalDependencies:
-      '@tsdown/css': 0.23.12(sass@1.109.0)(tsdown@0.23.12)
+      '@tsdown/css': 0.23.12(sass@1.109.0)(tsdown@0.23.13)
       typescript: 5.9.3
     transitivePeerDependencies:
       - '@volar/typescript'

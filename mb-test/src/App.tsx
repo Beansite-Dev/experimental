@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState, type ReactElement } from "react";
-import { Log, LogsWrapper, useShell } from "mb-shell";
-import { Taskbar, useWindows, useWmConfig, WinHost, type mbwin } from "mb-win";
+import { useState, type ReactElement } from "react";
+import { LogsWrapper, useShell } from "mb-shell";
+import { Taskbar, useWindows, useWmConfig, WinHost } from "mb-win";
 import "./app.scss";
 import "mb-shell/style.css";
 import { Browser } from "./Browser";
@@ -25,10 +25,8 @@ const Shell=({mods,dirTree,textAreaInputs,running}:{
   </LogsWrapper>;
 };
 const TestComponent=({}):ReactElement=><h1>this is a test component</h1>;
-const WinWrapper=({open,close,focus}:{
+const WinWrapper=({open}:{
   open:ReturnType<typeof useWindows>["open"];
-  close:ReturnType<typeof useWindows>["close"];
-  focus:ReturnType<typeof useWindows>["focus"];
 }):ReactElement=>{
   return<div className="WinHost">
     <div className="nav">
@@ -55,7 +53,7 @@ const JsonViewer=({data}:{data:string})=>{
   </SyntaxHighlighter>;
 }
 export const App=({}):ReactElement=>{
-  const wmDir=useWmConfig();
+  useWmConfig();
   const{open,close,focus,registerClass}=useWindows();
   const wm={
     mountWindow:async(args:Parameters<typeof open>[0])=>{open(args);return true;},
@@ -64,9 +62,9 @@ export const App=({}):ReactElement=>{
     registerClass:async(args:Parameters<typeof registerClass>[0])=>{registerClass(args);return true;},
   };
   const[
-    logs,
+    ,
     setLogs,
-    interpreter,
+    ,
     filesystem,
     scope,
     directoryTree,
@@ -77,7 +75,7 @@ export const App=({}):ReactElement=>{
   const[tab,setTab]=useState<number>(0);
   return<>
     <h1>mb-test</h1>
-    <WinWrapper {...{open,close,focus}}/>
+    <WinWrapper {...{open}}/>
     <Shell {...{mods:fsMod,dirTree:directoryTree,textAreaInputs,running}}/>
     <Browser {...{scope,fsMod,directoryTree}}/>
     <h1>Utils</h1>

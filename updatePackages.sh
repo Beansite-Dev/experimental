@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -e
 
-for d in mb-fs2 mb-shell mb-win mb-test; do
+for d in enum mb-fs2 mb-shell mb-win mb-test; do
   (cd "$d" && corepack use pnpm@latest && pnpm up)
 done
 
