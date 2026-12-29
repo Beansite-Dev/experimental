@@ -27,6 +27,7 @@
 - shell file scripts will not properly use redirect operators
 
 ## bpkg 
+- Make files created by beanzip actually go into its own directory
 - none :)
 
 ## mb-win
