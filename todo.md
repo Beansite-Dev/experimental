@@ -39,4 +39,4 @@
     - this should be allowed, i think itd be fun -t
 
 ## beansite 8.2 (placeholder name)
-- make filesystem persistent
+- none :]
