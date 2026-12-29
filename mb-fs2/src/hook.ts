@@ -28,7 +28,7 @@ export type modTypes={
   createDirectory:(path:string[],dirData:mbfs.Directory)=>string;
   createFsObject:(path:string[],fileData:mbfs.File|mbfs.Directory)=>string;
   deleteFilesystemObject:(path:string[],uuidOfFile:string)=>void;
-  modifyFilesysteObjectAttributes:(path:string[],uuidOfFile:string,newAttributes:Partial<mbfs.File>|Partial<mbfs.Directory>)=>void;
+  modifyFilesystemObjectAttributes:(path:string[],uuidOfFile:string,newAttributes:Partial<mbfs.File>|Partial<mbfs.Directory>)=>void;
   moveFilesystemObject:(fromPath:string[],uuidOfObject:string,toPath:string[],newAttributes?:Partial<mbfs.File>|Partial<mbfs.Directory>)=>void;
   resetFilesystem:()=>void;
   replaceDirectory:(path:string[],dirData:mbfs.Directory)=>void;
@@ -163,7 +163,7 @@ export const useFileSystem=():[
         return withoutEntry(d,uuidOfFile);
       }));
     },
-    modifyFilesysteObjectAttributes:(path:string[],uuidOfObject:string,newAttributes:Partial<mbfs.File>|Partial<mbfs.Directory>):void=>{
+    modifyFilesystemObjectAttributes:(path:string[],uuidOfObject:string,newAttributes:Partial<mbfs.File>|Partial<mbfs.Directory>):void=>{
       commit(updateAt(fsRef.current,path,d=>{
         const existing=d.data[uuidOfObject];
         if(!existing)throw new FileNotFoundError(`no entry with uuid ${uuidOfObject} in "${d.name}"`);
