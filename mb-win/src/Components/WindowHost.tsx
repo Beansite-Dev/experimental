@@ -1,6 +1,15 @@
 import { memo, useMemo } from "react";
 import { useAtomValue, useSetAtom } from "jotai";
-import { windowsAtom, windowClassDefAtom, focusWindowAtom, patchRectAtom, getWindowAtoms, closeWindowAtom, openWindowAtom, patchMetaAtom } from "../store";
+import { 
+  windowsAtom, 
+  windowClassDefAtom, 
+  focusWindowAtom, 
+  patchRectAtom, 
+  getWindowAtoms, 
+  closeWindowAtom, 
+  // openWindowAtom, 
+  patchMetaAtom 
+} from "../store";
 import { Window } from "./Window";
 export const WinHost=()=>{
   const uuids=useAtomValue(windowsAtom);
@@ -29,6 +38,6 @@ const Win=memo(({uuid,z}:{uuid:string,z:number})=>{
     {...{rect,meta,z,classDef,minSize:classDef.minSize,uuid,close,setMeta}}
     onFocus={()=>focus(uuid)}
     onRectChange={patch=>patchRect({uuid,patch})}>
-      <Comp win={win} meta={meta}/>
+      <Comp {...{win,meta}}/>
   </Window>;
 });

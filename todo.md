@@ -27,7 +27,7 @@
 - shell file scripts will not properly use redirect operators
 
 ## bpkg 
-- add command to update every pkg that is installed (that is not up to date)
+- none :)
 
 ## mb-win
 - add easy themeing system via properties
