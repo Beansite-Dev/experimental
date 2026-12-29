@@ -18,7 +18,7 @@ const TaskbarChild=({uuid,z,fullList}:{uuid:string,z:number,fullList:string[]}):
     {meta.icon?<motion.span className="Icon" style={{display:"inline-block",width:16,height:16,verticalAlign:"middle",...iconStyle(meta.icon)}}/>:null}
     {meta.title}
   </motion.button>
-}
+};
 export const Taskbar=({}):ReactElement=>{
   const uuids=useAtomValue(windowsAtom);
   return<>
