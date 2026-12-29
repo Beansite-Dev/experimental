@@ -28,7 +28,6 @@
 
 ## bpkg 
 - Make files created by beanzip actually go into its own directory
-- none :)
 
 ## mb-win
 - add easy themeing system via properties
