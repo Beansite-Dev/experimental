@@ -1,9 +1,11 @@
 import react, { reactCompilerPreset } from '@vitejs/plugin-react'
 import babel from '@rolldown/plugin-babel'
 import { defineConfig } from 'vite'
+import { resolve } from 'node:path';
 import autoprefixer from 'autoprefixer';
 // https://vite.dev/config/
 export default defineConfig({
+  publicDir: resolve(import.meta.dirname, '../enum/public'),
   plugins: [
     react(),
     babel({ presets: [reactCompilerPreset()] })
