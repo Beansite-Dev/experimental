@@ -26,8 +26,8 @@
 - add an init system that reads from links in a folder and runs scripts and can be bridged using functions passed to js runtime scripts
 - shell file scripts will not properly use redirect operators
 
-## bpkg 
-- Make files created by beanzip actually go into its own directory
+## bpkg
+- none :>
 
 ## mb-win
 - add easy themeing system via properties
