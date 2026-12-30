@@ -27,7 +27,8 @@
 - shell file scripts will not properly use redirect operators
 
 ## bpkg
-- none :>
+- define a variable with the contents of `pkg.json` at the top app.js scripts so they can read their own versions numbers on runtime
+  - allow main executables to be designated in bundled files somehow
 
 ## mb-win
 - add easy themeing system via properties
