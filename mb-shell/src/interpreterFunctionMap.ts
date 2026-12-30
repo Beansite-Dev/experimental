@@ -446,7 +446,7 @@ export const functionMapBase:{[key:string]:shellFunction|void;}={
         }
       });
     }
-    mods.modifyFilesysteObjectAttributes(newFilePathUUIDs,uuid,{metadata});
+    mods.modifyFilesystemObjectAttributes(newFilePathUUIDs,uuid,{metadata});
     promise[0](true);
   },
   rm:(_command,_scope,mods,_setLogs,promise,dirTree:string[],sudo,vars,setVars,keyboardInputBuffer,signal,stdin,wm,...args:string[]):void=>{

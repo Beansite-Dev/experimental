@@ -248,7 +248,7 @@ export const runShellCommand=async(
         throw {name:"OperationRequiresRootError",message:"Operation requires root"};
       }
     }
-    if(existing)mods.modifyFilesysteObjectAttributes(newFilePath,existing[0],{
+    if(existing)mods.modifyFilesystemObjectAttributes(newFilePath,existing[0],{
       data:captured.join("\n"),
       metadata:{...existing[1].metadata,date:{...existing[1].metadata.date,modified:now,},},
     });

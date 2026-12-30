@@ -30,7 +30,7 @@ export const Browser=({scope,fsMod,directoryTree}:{
     if(!openFile)return;
     const{uuid,path,file}=openFile;
     try{
-      fsMod.modifyFilesysteObjectAttributes(path,uuid,{
+      fsMod.modifyFilesystemObjectAttributes(path,uuid,{
         data:buffer,
         metadata:{...file.metadata,date:{...file.metadata.date,modified:new Date()}},
       });
@@ -183,14 +183,14 @@ export const Browser=({scope,fsMod,directoryTree}:{
         <button onClick={(e)=>{
           e.preventDefault();
           e.stopPropagation();
-          fsMod.modifyFilesysteObjectAttributes(directoryTree,x,{name:prompt("new name?")||n.name});
+          fsMod.modifyFilesystemObjectAttributes(directoryTree,x,{name:prompt("new name?")||n.name});
         }}>rename</button>
         {!m?.typeof?.directory?
           <button onClick={(e)=>{
             e.preventDefault();
             e.stopPropagation();
             //@ts-expect-error
-            fsMod.modifyFilesysteObjectAttributes(directoryTree,x,{type:prompt("new type?")||n.type});
+            fsMod.modifyFilesystemObjectAttributes(directoryTree,x,{type:prompt("new type?")||n.type});
           }}>change type</button>:null}
       </div>);
     })}
