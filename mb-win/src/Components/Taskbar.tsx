@@ -15,6 +15,7 @@ const TaskbarChild=({uuid,z,fullList}:{uuid:string,z:number,fullList:string[]}):
     setMeta({uuid,patch:{minimized:!meta.minimized,},});
     focus(uuid);
   }}>
+    {/* @ts-ignore */}
     {meta.icon?<motion.span className="Icon" style={{display:"inline-block",width:16,height:16,verticalAlign:"middle",...iconStyle(meta.icon)}}/>:null}
     {meta.title}
   </motion.button>
