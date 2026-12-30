@@ -20,7 +20,7 @@
   - $SECONDS for runtime secs
 - move shell interpretter to bin and have is use dot files for config (instead of hardcoded in ts) and use file pointers to handle default *.sh runtime
 - assign pids to applications upon execution (this can just be another key in the running scripts array object)
-  - have pid passed down to js scriptsE
+  - have pid passed down to js scripts
 - to js compiler, allow js files to register their own library functions to an atom or something, allowing newer files to then use other file's library functions within themselves (under mbshBridge.libRegistry.*/setLibRegistryFunction(name:string,filePointer:path[]) or something like that)
   - this can be done by defined js functions as strings that are appended to the top of the js runtime or defined to window so that the script can see and use them on runtime.
 - add an init system that reads from links in a folder and runs scripts and can be bridged using functions passed to js runtime scripts
