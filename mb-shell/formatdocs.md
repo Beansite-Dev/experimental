@@ -97,3 +97,25 @@ Example:
 ```ts
 setLogs(logs=[...logs, {t:"c",c:<>{/*a jsx component*/}</>
 ```
+
+## `interface LogMessage extends LogMessageBase`
+```ts
+interface LogMessage extends LogMessageBase {
+    t:"l";
+    m:string;
+    bold?:boolean;
+    italic?:boolean;
+    underline?:boolean;
+}
+```
+This interface is used to represent a Log Message, as denoted by the "l"
+`m` Refers to the message
+`bold?` Refers to a nullable key determining whether the text is bold or not (defaults to false)
+`italic?` Refers to a nullable key determining whether the text is italicized or not (defaults to false)
+`underline?` Refers to a nullable key determining whether the text is underlined or not (defaults to false)
+
+Example:
+```ts
+setLogs(logs=[...logs,{t:"l",m:"words",italic:"true"}])
+```
+Notice how not all keys need to be used, hence why they are nullable
