@@ -17,7 +17,7 @@ Black, BrightBlack, Gray, DarkGray, BrightGray, White, BrightWhite, Blue, DarkBl
 
 Example:  
 ```ts
-setLogs(logs=>[...logs, {t:"l",m:"some profound text goes here",clr:"DarkBlue"}]
+setLogs(logs=>[...logs, {t:"l",m:"some profound text goes here",clr:"DarkBlue"}]);
 //                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 //                      Formatting object, more on that later
 //                                                            Notice the clr object
@@ -28,7 +28,7 @@ The type allowing a hexcode to be used as a color; Format: "#012345"
 
 Example:
 ```ts
-setLogs(logs=>[...logs, {t:"l",m:"some profound text goes here",clr:"#1212ac"}];
+setLogs(logs=>[...logs, {t:"l",m:"some profound text goes here",clr:"#1212ac"}]);
 //                                                              ^^^^^^^^^^^^^^^
 //                                                              Example Hexcode
 ```
@@ -64,7 +64,36 @@ This is used exclusively for line breaks, as denoted by "nl" which was mentioned
 Example:
 ```ts
 setLogs(logs=>[...logs, {t:"l",m:"words",clr:"#1212ac"},
-    {t:"nl"},{t:"l",m:"more words", clr:"#1212ac"}];
+    {t:"nl"},{t:"l",m:"more words", clr:"#1212ac"}]);
 //  ^^^^^^^^
 //  Newline Char
+```
+
+## `interface Icon extends LogMessageBase`
+```ts
+interface Icon extends LogMessageBase {
+    t:"i";
+    i:IconDefinition;
+}
+```
+
+This interface is used to represent an icon, as denoted by the "i"
+
+Example
+```ts
+setLogs(logs=>[...logs, {t:"l",m:"Archlinux", clr:"Blue"},{t:"i",i:"arch-linux"}]);
+```
+
+## `interface Component extends LogMessageBase`
+```ts
+interface Component extends LogMessageBase {
+    t:"c";
+    c:ReactElement;
+}
+```
+This interface is used to represent a React Component, as denoted by the "c"
+
+Example:
+```ts
+setLogs(logs=[...logs, {t:"c",c:<>{/*a jsx component*/}</>
 ```
