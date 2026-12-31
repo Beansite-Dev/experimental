@@ -53,7 +53,6 @@ const JsonViewer=({data}:{data:string})=>{
   </SyntaxHighlighter>;
 }
 export const App=({}):ReactElement=>{
-  useWmConfig();
   const{open,close,focus,registerClass}=useWindows();
   const wm={
     mountWindow:async(args:Parameters<typeof open>[0])=>{open(args);return true;},
@@ -71,7 +70,9 @@ export const App=({}):ReactElement=>{
     fsMod,
     textAreaInputs,
     running,
+    setVars,
   ]=useShell(wm);
+  useWmConfig(setVars);
   const[tab,setTab]=useState<number>(0);
   return<>
     <h1>mb-test</h1>

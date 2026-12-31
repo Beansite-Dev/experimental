@@ -1,5 +1,5 @@
 import { useAtom } from "jotai/react";
-import { commandHistoryAtom, keyboardInputBufferDerivedAtom, logAtom, mbsh, positionInCommandHistoryAtom, variableAtom } from "./store";
+import { commandHistoryAtom, keyboardInputBufferDerivedAtom, logAtom, mbsh, positionInCommandHistoryAtom, shellStartTime, variableAtom } from "./store";
 import { ComponentPropsWithRef, KeyboardEvent, useEffect, useRef, useState } from "react";
 import { mbfs, useFileSystem } from "mb-fs2";
 import { SetStateAction } from "jotai";
@@ -17,6 +17,7 @@ export const useShell=(wm:mbsh.wm):[
   ReturnType<typeof useFileSystem>[3],//modifier functions
   ComponentPropsWithRef<'textarea'>,//ref for text area
   boolean,//running status
+  ((update: SetStateAction<mbsh.ShellVariable[]>)=>void),//setVars
   // ComponentType<{children?:ReactNode}>,
 ]=>{
   const[logs,setLogs]=useAtom(logAtom);
@@ -183,6 +184,11 @@ export const useShell=(wm:mbsh.wm):[
     const{signal}=session;
     const aborted=new Promise<boolean>(r=>signal.addEventListener("abort",()=>r(false),{once:true}));
     sessions.current.add(session);
+    setVarsLatest(prev=>{
+      const pwd="/"+mods.getNamesFromUuids(mods.getCurrentDirTree()).join("/");
+      const seconds=Math.floor((Date.now()-shellStartTime)/1000);
+      return [...prev.filter(v=>v.name!=="PWD"&&v.name!=="SECONDS"),{name:"PWD",value:pwd},{name:"SECONDS",value:seconds}];
+    });
     try{
       for(const command of commands){
         if(signal.aborted)break;
@@ -228,6 +234,7 @@ export const useShell=(wm:mbsh.wm):[
             case"&":ok=true;break;
             default:ok=await Promise.race([p,aborted]);
           }
+          setVarsLatest(prev=>[...prev.filter(v=>v.name!=="?"),{name:"?",value:ok?0:1}]);
           if(signal.aborted){
             setLogsLatest(x=>[...x,{t:"l",m:"^C"}]);
             break;
@@ -246,5 +253,6 @@ export const useShell=(wm:mbsh.wm):[
     mods,
     textAreaEvents,
     running,
+    setVarsLatest,
   ];
 };

@@ -1,6 +1,9 @@
 import type { mbfs } from "./atom.js";
 declare const __BPKG_SOURCE__: string;
-const bpkg = __BPKG_SOURCE__;
+declare const __BPKG_PKG__: string;
+const bpkgPkg = JSON.parse(__BPKG_PKG__);
+const bpkgPkgData = {...bpkgPkg, versionNumber: Array.isArray(bpkgPkg.version) ? bpkgPkg.version.join(".") : String(bpkgPkg.version ?? "")};
+const bpkg = `const pkg=${JSON.stringify(bpkgPkgData)};\n${__BPKG_SOURCE__}`;
 export const applications={
   dialogTest:{
     name:"dialogTest",

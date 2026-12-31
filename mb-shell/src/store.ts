@@ -33,6 +33,7 @@ export declare namespace mbsh {
     registerClass?:wmFunctionType;
   }
 }
+export const shellStartTime=Date.now();
 export const variableAtom=atom<mbsh.ShellVariable[]>([
   {
     name:"HOME",
@@ -41,6 +42,58 @@ export const variableAtom=atom<mbsh.ShellVariable[]>([
   {
     name:"maxStorage",
     value:"500mb"
+  },
+  {
+    name:"?",
+    value:0
+  },
+  {
+    name:"$",
+    value:1
+  },
+  {
+    name:"PWD",
+    value:"/"
+  },
+  {
+    name:"USER",
+    value:"administrator"
+  },
+  {
+    name:"HOSTNAME",
+    value:"localhost"
+  },
+  {
+    name:"SHELL",
+    value:"mbsh"
+  },
+  {
+    name:"SECONDS",
+    value:0
+  },
+  {
+    name:"OS",
+    value:"Beansite Experimental Project 9.0"
+  },
+  {
+    name:"KERNEL",
+    value:"9.14-zen"
+  },
+  {
+    name:"PACKAGES",
+    value:"122"
+  },
+  {
+    name:"DE",
+    value:""
+  },
+  {
+    name:"CPU",
+    value:"Intel Celeron N4020 (2) @ 2.800GHz"
+  },
+  {
+    name:"MEMORY",
+    value:"3805"
   }
 ]);
 export const keyboardInputBufferAtom=atom<string[]>([]);
