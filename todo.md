@@ -7,7 +7,7 @@
 - none :)
 
 ## mb-fs2
-- none :)
+- none :>
 
 ## mb-shell
 - move shell interpreter to bin and have is use dot files for config (instead of hardcoded in ts) and use file pointers to handle default *.sh runtime
