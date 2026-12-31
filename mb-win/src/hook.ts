@@ -22,8 +22,13 @@ export const useWmConfig=(setVars?:(update:any)=>void)=>{
     if(scss)import("sass").then(({compileString})=>{
       if(!dead)el.textContent=compileString(scss).css;
     }).catch(e=>console.error("wm style.scss failed to compile:",e));
-    if(setVars)setVars((prev:any[])=>[...(prev??[]).filter((v:any)=>v.name!=="DE"),{name:"DE",value:"MBWIN 8.2"}]);
+    if(setVars){
+      setVars((prev:any[])=>[
+        ...(prev??[]).filter((v:any)=>v.name!=="DE"),
+        {name:"DE",value:"MBWIN 8.2"},
+      ]);
+    }
     return()=>{dead=true;el.remove();};
-  },[scss,setVars]);
+  },[scss]);
   return dir;
 };
