@@ -3,12 +3,20 @@ import { meta, mkDir, mkFile } from "./lib.js";
 import { encrypt } from "./crypto.js";
 declare const __WM_STYLE__:string;
 const wmStyle=__WM_STYLE__;
+declare const __BPKG_PKG__:string;
+const bpkgPkg=JSON.parse(__BPKG_PKG__);
+const bpkgInstalled={
+  ...bpkgPkg,
+  source:"https://raw.githubusercontent.com/Beansite-Dev/bpkg/main/repo/pkglist.json",
+  path:"./bpkg/pkg.json",
+  installedFiles:["/bin/bpkg.js"],
+};
 export const configs={
   bpkg:mkDir("bpkg",{
     [uuidv4()]:mkFile(
       "packages",
       "json",
-      "{}",
+      JSON.stringify({bpkg:bpkgInstalled},null,2),
       meta("bpkg",false,false)
     ),
     [uuidv4()]:mkFile(
