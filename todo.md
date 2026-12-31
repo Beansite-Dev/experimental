@@ -10,14 +10,6 @@
 - none :)
 
 ## mb-shell
-- add shell vars for utils
-  - $? for exit status
-  - $$ for pid
-  - $PWD for past working dir
-  - $USER (and have neofetch reference this)
-  - $HOSTNAME (same as above, allow to be renamed)
-  - $SHELL
-  - $SECONDS for runtime secs
 - move shell interpreter to bin and have is use dot files for config (instead of hardcoded in ts) and use file pointers to handle default *.sh runtime
 - assign pids to applications upon execution (this can just be another key in the running scripts array object)
   - have pid passed down to js scripts
