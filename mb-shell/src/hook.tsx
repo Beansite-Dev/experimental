@@ -17,6 +17,7 @@ export const useShell=(wm:mbsh.wm):[
   ReturnType<typeof useFileSystem>[3],//modifier functions
   ComponentPropsWithRef<'textarea'>,//ref for text area
   boolean,//running status
+  ((update: SetStateAction<mbsh.ShellVariable[]>)=>void),//setVars
   // ComponentType<{children?:ReactNode}>,
 ]=>{
   const[logs,setLogs]=useAtom(logAtom);
@@ -252,5 +253,6 @@ export const useShell=(wm:mbsh.wm):[
     mods,
     textAreaEvents,
     running,
+    setVarsLatest,
   ];
 };

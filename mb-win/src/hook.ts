@@ -10,7 +10,7 @@ export const useWindows=()=>({
 });
 const findDir=(root:mbfs.Directory,names:string[]):mbfs.Directory|undefined=>names.reduce<mbfs.Directory|undefined>((d,n)=>d&&Object.values(d.data).find(x=>x.metadata.typeof.directory&&x.name===n) as mbfs.Directory|undefined,root);
 const findFile=(d:mbfs.Directory,name:string,type:string):mbfs.File|undefined=>Object.values(d.data).find(x=>!x.metadata.typeof.directory&&x.name===name&&(x as mbfs.File).type===type) as mbfs.File|undefined;
-export const useWmConfig=()=>{
+export const useWmConfig=(setVars?:(update:any)=>void)=>{
   const[fs]=useFileSystem();
   const dir=useMemo(()=>findDir(fs,[".config","wm"]),[fs]);
   const scss=dir?String(findFile(dir,"style","scss")?.data??""):"";
@@ -22,7 +22,8 @@ export const useWmConfig=()=>{
     if(scss)import("sass").then(({compileString})=>{
       if(!dead)el.textContent=compileString(scss).css;
     }).catch(e=>console.error("wm style.scss failed to compile:",e));
+    if(setVars)setVars((prev:any[])=>[...(prev??[]).filter((v:any)=>v.name!=="DE"),{name:"DE",value:"MBWIN 8.2"}]);
     return()=>{dead=true;el.remove();};
-  },[scss]);
+  },[scss,setVars]);
   return dir;
 };

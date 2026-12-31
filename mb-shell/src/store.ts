@@ -85,7 +85,7 @@ export const variableAtom=atom<mbsh.ShellVariable[]>([
   },
   {
     name:"DE",
-    value:"Beansite Test Gui"
+    value:""
   },
   {
     name:"CPU",
