@@ -14,11 +14,11 @@
   - $? for exit status
   - $$ for pid
   - $PWD for past working dir
-  - $USER (and have neofetch refrence this)
+  - $USER (and have neofetch reference this)
   - $HOSTNAME (same as above, allow to be renamed)
   - $SHELL
   - $SECONDS for runtime secs
-- move shell interpretter to bin and have is use dot files for config (instead of hardcoded in ts) and use file pointers to handle default *.sh runtime
+- move shell interpreter to bin and have is use dot files for config (instead of hardcoded in ts) and use file pointers to handle default *.sh runtime
 - assign pids to applications upon execution (this can just be another key in the running scripts array object)
   - have pid passed down to js scripts
 - to js compiler, allow js files to register their own library functions to an atom or something, allowing newer files to then use other file's library functions within themselves (under mbshBridge.libRegistry.*/setLibRegistryFunction(name:string,filePointer:path[]) or something like that)
